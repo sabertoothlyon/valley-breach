@@ -21,13 +21,10 @@ with Parkbreach-style park mechanics instead of tours.
 
 Live: https://sabertoothlyon.github.io/valley-breach/
 
-## Fences & hatchery
-Enclosures are hand-drawn: tap posts or drag-draw a polygon, undo/cancel,
-then Close & Build. Cost is $7 per metre of fence plus an $800 gate (red
-gate posts, crossbar and door on the first edge). Capacity and dangerous-
-species rules use the polygon's real area; dinosaurs are contained by the
-polygon, and the minimap draws your fence shape.
+## Enclosures & hatching
 
-Dinosaurs are not spawned in paddocks. Eggs incubate at the Hatchery, a
-transport truck drives the crated dinosaur to the paddock gate, and it is
-released just inside.
+Gameplay follows Parkbreach: preset enclosures (Small $4,500 / Medium
+$8,000 / Large $14,000) placed with a tap — no fence drawing. Pick a
+species and tap inside a paddock to hatch it there. Capacity and
+dangerous-species rules use the enclosure size; fence integrity,
+upgrades, storms, breaches and recapture work as in Parkbreach.
