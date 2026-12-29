@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Valley Breach — Kualoa Dinosaur Park</title>
+<meta name="description" content="Build a dinosaur park in the real Kualoa valley: USGS lidar terrain, enclosures, contracts, storms and breaches.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#aee3f5;color:#123}
+#gl{position:fixed;inset:0;touch-action:none}
+.hud{position:fixed;z-index:5}
+#top{top:calc(env(safe-area-inset-top) + 8px);left:8px;right:150px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.chip{background:rgba(8,32,24,.82);color:#eafff2;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:650;backdrop-filter:blur(4px)}
+.chip b{color:#ffd166}
+#title{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 8px);left:8px;transform:translateY(-140%)}
+#mapwrap{top:calc(env(safe-area-inset-top) + 8px);right:8px;width:132px;text-align:center}
+#map{width:132px;height:132px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:rgba(20,80,60,.55)}
+#compass{margin:4px auto 0;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#f7e8bd 58%,#b08a3e 60%,#7a5a22);border:2px solid #5d4315;position:relative;color:#4a3510;font-weight:800;font-size:11px}
+#rose{position:absolute;inset:0;transition:transform .1s linear}
+#rose span{position:absolute;left:50%;top:2px;transform:translateX(-50%)}
+#rose i{position:absolute;left:50%;top:50%;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:20px solid #c0392b;transform:translate(-50%,-100%)}
+#dock{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);background:rgba(8,32,24,.88);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:8px;color:#eafff2;backdrop-filter:blur(6px)}
+#tools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 11px;background:#1d5c43;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+button.on{background:#ff7a1a;color:#1a1005}
+button:disabled{opacity:.45}
+#sub{display:flex;gap:6px;overflow-x:auto;margin-top:6px;align-items:center}
+#sub button{background:#27506b;padding:7px 9px;font-size:13px}
+#sub button.on{background:#ffd166;color:#231a05}
+#hint{font-size:13px;opacity:.92;margin-top:6px;min-height:17px}
+#msg{position:fixed;z-index:6;left:50%;top:18%;transform:translateX(-50%);background:rgba(8,32,24,.9);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;text-align:center;max-width:88vw}
+#panel{right:8px;top:196px;width:min(320px,86vw);background:rgba(8,32,24,.92);color:#eafff2;border-radius:14px;padding:12px;display:none;max-height:52vh;overflow:auto}
+#panel h3{margin:0 0 8px}#panel p{font-size:13px;line-height:1.4}
+.contract{border-top:1px solid rgba(255,255,255,.2);padding:8px 0;font-size:13px}
+#toast{left:50%;bottom:150px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:9px 14px;border-radius:999px;font-weight:650;display:none;max-width:90vw;text-align:center}
+@media(max-width:640px){#top{right:146px}.chip{font-size:12px;padding:4px 8px}#mapwrap{width:104px}#map{width:104px;height:104px}}
+</style></head><body>
+<canvas id="gl"></canvas>
+<div id="top" class="hud"></div>
+<div id="mapwrap" class="hud"><canvas id="map" width="264" height="264"></canvas>
+<div id="compass"><div id="rose"><span>N</span><i></i></div></div></div>
+<div id="msg">Loading the valley…</div>
+<div id="panel" class="hud"></div>
+<div id="toast" class="hud"></div>
+<div id="dock" class="hud">
+<div id="tools"></div><div id="sub"></div><div id="hint"></div>
+</div>
+<script src="assets/three.min.js"></script>
+<script>
+"use strict";
+(async()=>{
+const $=id=>document.getElementById(id);
+if(!window.THREE||!window.DecompressionStream){$("msg").textContent="This browser could not load the 3D valley. Update it and reload.";return}
+const unz=b=>new Response(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+const D=JSON.parse(new TextDecoder().decode(await unz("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")));
+const W=D.W,N=D.N,S=D.s,nx=D.nx,nz=D.nz,BND=D.BND,POND=D.POND;
+const LC=Uint8Array.from(atob(D.L),c=>c.charCodeAt(0));
+const PH=new Uint8Array(await new Response((await fetch("assets/dem.bin")).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+const H=new Int16Array(PH.length/2);
+for(let i=0,n=H.length;i<n;i++){H[i]=PH[i]|PH[n+i]<<8;if(i%nx)H[i]+=H[i-1]}
+// boundary raster
+const BX0=-3800,BZ0=-4200,BS=20,BW=380,BH=460,BM=new Uint8Array(BW*BH);
+function fillRing(ring,v){
+for(let j=0;j<BH;j++){
+const z=BZ0+(j+.5)*BS,xs=[];
+for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];if((a[1]<=z)!==(b[1]<=z))xs.push(a[0]+(z-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+xs.sort((a,b)=>a-b);
+for(let q=0;q+1<xs.length;q+=2){
+const a=Math.max(0,Math.ceil((xs[q]-BX0)/BS-.5)),b=Math.min(BW-1,Math.floor((xs[q+1]-BX0)/BS-.5));
+for(let i=a;i<=b;i++)BM[j*BW+i]=v;
+}
+}
+}
+fillRing(BND,1);POND.forEach(r=>fillRing(r,2));
+const bmAt=(x,z)=>{const i=Math.floor((x-BX0)/BS),j=Math.floor((z-BZ0)/BS);return i>=0&&j>=0&&i<BW&&j<BH?BM[j*BW+i]:0};
+const inBnd=(x,z)=>bmAt(x,z)===1;
+function rawH(x,z){const fx=(x-W)/S,fz=(z-N)/S,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=nx-1||j>=nz-1)return -5;const u=fx-i,v=fz-j,k=j*nx+i;return (H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+nx]*(1-u)+H[k+nx+1]*u)*v}
+function height(x,z){const h=rawH(x,z),b=bmAt(x,z);return b===1?Math.max(h,3):b===2?-5:(h>2?h:-5)}
+const cover=(x,z)=>LC[Math.max(0,Math.min(nz-1,Math.round((z-N)/S)))*nx+Math.max(0,Math.min(nx-1,Math.round((x-W)/S)))]||4;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+const fmt$=v=>"$"+Math.round(v).toLocaleString();
+const scene=new THREE.Scene();scene.background=new THREE.Color("#aee3f5");scene.fog=new THREE.Fog("#9fd9f2",1800,8000);
+const cam=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,1,40000);
+const ren=new THREE.WebGLRenderer({canvas:$("gl"),antialias:true});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.setSize(innerWidth,innerHeight);
+scene.add(new THREE.HemisphereLight(0xcfefff,0x3d6b35,.95));
+const sun=new THREE.DirectionalLight(0xfff2d0,1.25);sun.position.set(1800,2600,900);scene.add(sun);
+// terrain, KDLP palette
+{
+const geo=new THREE.PlaneGeometry((nx-1)*S,(nz-1)*S,nx-1,nz-1);geo.rotateX(-Math.PI/2);
+const pos=geo.attributes.position,col=[];
+const tone=["#7fae56","#a8b06a","#3f7d3a","#6d9a52","#8fae5e"].map(c=>new THREE.Color(c));
+const rockA=new THREE.Color("#525f47"),rockB=new THREE.Color("#7c8266"),scree=new THREE.Color("#86855f"),C=new THREE.Color(),RC=new THREE.Color();
+for(let i=0;i<pos.count;i++){
+const gx=i%nx,gz=(i/nx)|0,x=W+gx*S,z=N+gz*S,h=H[i],b=bmAt(x,z);
+if(b!==1&&(b===2||(h<=20&&Math.hypot(x-2129,z-1048)>130))){pos.setXYZ(i,x,-3,z);C.set("#25b3c7");col.push(C.r,C.g,C.b);continue}
+const edge=Math.min(1,Math.min(gx,nx-1-gx,gz,nz-1-gz)/12);
+pos.setXYZ(i,x,b===1?Math.max(h,3):h*edge,z);
+const dx=((H[i+1]??h)-(H[i-1]??h))/(2*S),dz=((H[i+nx]??h)-(H[i-nx]??h))/(2*S),slope=Math.hypot(dx,dz);
+C.copy(tone[LC[i]||4]);
+const mottle=.9+.2*Math.abs(Math.sin(gx*12.9898+gz*78.233)*43758.5453%1);
+C.multiplyScalar(mottle);
+if(h>140)C.lerp(new THREE.Color("#7d8f4a"),sstep(140,320,h)*.3);
+const strata=.5+.5*Math.sin(h*.42+gx*.2+gz*.05);RC.copy(rockA).lerp(rockB,strata);
+C.lerp(scree,sstep(.55,.85,slope)*.35);
+C.lerp(RC,sstep(.75,1.25,slope)*.9);
+if(h<14&&b===1)C.lerp(new THREE.Color("#e8d9a8"),(1-sstep(3,14,h))*.55);
+if(b!==1)C.lerp(new THREE.Color("#6b7a68"),.22);
+col.push(C.r,C.g,C.b);
+}
+geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+const terr=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));terr.name="terrain";scene.add(terr);
+window.__terrain=terr;
+}
+// ocean + pond sheen
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(16000,16000),new THREE.MeshLambertMaterial({color:"#1597b8",transparent:true,opacity:.88}));
+ocean.rotation.x=-Math.PI/2;ocean.position.y=.4;scene.add(ocean);
+// yellow boundary ribbon
+{
+const pts=BND.map(p=>new THREE.Vector3(p[0],height(p[0],p[1])+7,p[1]));
+const g=new THREE.BufferGeometry().setFromPoints(pts);
+scene.add(new THREE.LineLoop(g,new THREE.LineBasicMaterial({color:"#ffd400"})));
+const postG=new THREE.CylinderGeometry(1.4,1.4,16,5),postM=new THREE.MeshLambertMaterial({color:"#ffd400"});
+const posts=new THREE.InstancedMesh(postG,postM,pts.length),M=new THREE.Matrix4();
+pts.forEach((p,i)=>{M.makeTranslation(p.x,p.y-4,p.z);posts.setMatrixAt(i,M)});scene.add(posts);
+}
+// trees, instanced low-poly
+{
+let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+const spots=[];
+for(let z=N+40;z<N+nz*S-40;z+=34)for(let x=W+40;x<W+nx*S-40;x+=34){
+const jx=x+(rnd()-.5)*26,jz=z+(rnd()-.5)*26,h=height(jx,jz);if(h<4||h>620)continue;if(!inBnd(jx,jz)&&h<34)continue;
+const c=cover(jx,jz),slope=Math.abs(height(jx+20,jz)-h)/20+Math.abs(height(jx,jz+20)-h)/20;
+const p=c===2?.92:c===3?.6:c===1?.18:.3;
+if(rnd()<p&&slope<1.15)spots.push([jx,h,jz,.75+rnd()*.9]);
+}
+const trunkG=new THREE.CylinderGeometry(1.1,1.7,10,5),canG=new THREE.IcosahedronGeometry(9,0);
+const trunks=new THREE.InstancedMesh(trunkG,new THREE.MeshLambertMaterial({color:"#6b4a2f"}),spots.length);
+const cans=new THREE.InstancedMesh(canG,new THREE.MeshLambertMaterial({color:"#ffffff"}),spots.length);
+const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3(),COL=new THREE.Color();
+spots.forEach((s,i)=>{E.set(0,rnd()*6.28,0);Q.setFromEuler(E);
+V.set(s[0],s[1]+5*s[3],s[2]);SC.set(s[3],s[3],s[3]);M.compose(V,Q,SC);trunks.setMatrixAt(i,M);
+V.set(s[0],s[1]+15*s[3],s[2]);SC.set(s[3],s[3]*1.15,s[3]);M.compose(V,Q,SC);cans.setMatrixAt(i,M);
+COL.setHSL(.29+rnd()*.06,.55,.24+rnd()*.16);cans.setColorAt(i,COL);});
+scene.add(trunks,cans);
+}
+// labels
+function label(text,x,y,z,scale){
+const c=document.createElement("canvas");c.width=512;c.height=96;const g=c.getContext("2d");
+g.fillStyle="rgba(8,32,24,.82)";g.beginPath();g.roundRect(6,14,500,68,18);g.fill();
+g.fillStyle="#fff";g.font="bold 38px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,50);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+sp.position.set(x,y,z);sp.scale.set(scale||180,(scale||180)*.1875,1);scene.add(sp);return sp;
+}
+label("Puʻu ʻŌhulehule",-2621,760,800,260);
+label("Mōliʻi Pond",650,90,1280,190);
+label("Mokoliʻi",2129,120,1048,170);
+label("Kaʻaʻawa Valley",-500,260,-1500,230);
+// ---------- game state ----------
+const SPECIES={
+compy:{name:"Compsognathus",cost:350,appeal:6,danger:1,size:.45,color:"#c9a86a",diet:"Herbivore-ish"},
+gally:{name:"Gallimimus",cost:900,appeal:14,danger:2,size:.8,color:"#d8c28a",diet:"Herbivore"},
+trike:{name:"Triceratops",cost:2400,appeal:30,danger:5,size:1.25,color:"#8a9a7b",diet:"Herbivore"},
+stego:{name:"Stegosaurus",cost:2600,appeal:32,danger:5,size:1.2,color:"#7d8f69",diet:"Herbivore"},
+raptor:{name:"Velociraptor",cost:3200,appeal:42,danger:9,size:.75,color:"#b07a4f",diet:"Carnivore"},
+trex:{name:"T. rex",cost:9000,appeal:90,danger:16,size:1.9,color:"#8a6a4a",diet:"Carnivore"}
+};
+const TOOLS=[
+{id:"look",l:"👀 Look"},{id:"pen",l:"🚧 Enclosure"},{id:"hatch",l:"🥚 Hatch"},
+{id:"hatchery",l:"🏭 Hatchery"},{id:"view",l:"🔭 Viewing"},{id:"power",l:"⚡ Power"},{id:"food",l:"🍖 Food"},
+{id:"contracts",l:"📋 Contracts"},{id:"drone",l:"🚁 Drone"},{id:"truck",l:"🛻 Truck"},{id:"save",l:"💾 Save"}
+];
+let G={cash:25000,rating:50,day:1,guests:0,pens:[],buildings:[],contracts:[],done:0,speed:1};
+let tool="look",species="gally",selectedPen=null,drawing=[],drawMode="tap",previewGroup=null;const transports=[];
+const dinos=[],penGroups=new Map(),bGroups=new Map();
+let uid=1;
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.display="none",3400)}
+function hint(t){$("hint").textContent=t}
+function appeal(){let a=0;dinos.forEach(d=>a+=SPECIES[d.sp].appeal);return a}
+function powerCap(){return 40+G.buildings.filter(b=>b.type==="power").length*60}
+function powerUse(){return G.pens.length*8+dinos.length*2+G.buildings.filter(b=>b.type!=="power").length*4}
+function foodCap(){return 10+G.buildings.filter(b=>b.type==="food").length*45}
+function foodUse(){return dinos.reduce((s,d)=>s+SPECIES[d.sp].size*4,0)}
+function viewing(){return G.buildings.filter(b=>b.type==="view").length}
+function save(silent){try{localStorage.setItem("valley-breach-v1",JSON.stringify({G,dinos:dinos.map(d=>({sp:d.sp,pen:d.pen,x:d.x,z:d.z,escaped:d.escaped}))}));if(!silent)toast("Park saved 💾")}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("valley-breach-v1"));if(s&&s.G){G=s.G;uid=1000;return s.dinos||[]}}catch(e){}return null}
+// procedural low-poly dinosaur
+function makeDino(sp){
+const s=SPECIES[sp],g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:s.color}),dark=new THREE.MeshLambertMaterial({color:"#4a3a28"});
+const body=new THREE.Mesh(new THREE.IcosahedronGeometry(9,0),mat);body.scale.set(1.7,.95,.8);body.position.y=11;g.add(body);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3.6,11,6),mat);neck.position.set(14,16,0);neck.rotation.z=-.7;g.add(neck);
+const head=new THREE.Mesh(new THREE.IcosahedronGeometry(4.4,0),mat);head.scale.set(1.5,.8,.75);head.position.set(20,20,0);g.add(head);
+const jaw=new THREE.Mesh(new THREE.BoxGeometry(8,1.6,3.4),dark);jaw.position.set(22,17.6,0);g.add(jaw);
+const tail=new THREE.Mesh(new THREE.ConeGeometry(3.4,22,6),mat);tail.rotation.z=1.25;tail.position.set(-19,12,0);g.add(tail);
+const legs=[];
+[[-8,-4.5],[-8,4.5],[8,-4.5],[8,4.5]].forEach(p=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.3,11,5),mat);l.position.set(p[0],5.5,p[1]);g.add(l);legs.push(l)});
+if(sp==="trike"){const frill=new THREE.Mesh(new THREE.CylinderGeometry(8,8,1.2,10),dark);frill.rotation.z=Math.PI/2;frill.position.set(15,20,0);g.add(frill);
+[[-3],[3]].forEach(o=>{const horn=new THREE.Mesh(new THREE.ConeGeometry(1.1,7,5),new THREE.MeshLambertMaterial({color:"#f2ead8"}));horn.rotation.z=-1.2;horn.position.set(23,22,o[0]);g.add(horn)});}
+if(sp==="stego"){for(let i=0;i<6;i++){const pl=new THREE.Mesh(new THREE.ConeGeometry(3.6,8,4),dark);pl.position.set(-11+i*4.4,19+Math.sin(i)*1.5,0);pl.scale.z=.35;g.add(pl)}}
+if(sp==="trex"||sp==="raptor"){legs[2].scale.set(.55,.55,.55);legs[3].scale.set(.55,.55,.55);body.rotation.z=.18}
+g.scale.setScalar(s.size);g.userData.legs=legs;return g;
+}
+function polyArea(pts){let a=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a/2)}
+function polyPerim(pts){let d=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];d+=Math.hypot(q[0]-p[0],q[1]-p[1])}return d}
+function pointInPoly(x,z,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const xi=pts[i][0],zi=pts[i][1],xj=pts[j][0],zj=pts[j][1];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))inside=!inside}return inside}
+function penContains(pen,x,z){return pen.points?pointInPoly(x,z,pen.points):Math.hypot(x-pen.x,z-pen.z)<pen.r}
+function segCross(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0}
+function fenceCost(pts){return Math.round(polyPerim(pts)*7+800)}
+function fenceGroup(pen){
+const g=new THREE.Group();
+const pts=pen.points||Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2;return[pen.x+Math.cos(a)*pen.r,pen.z+Math.sin(a)*pen.r]});
+pen.points=pts;
+// posts along every edge
+const postPts=[];
+for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(len/30));
+for(let k=0;k<n;k++)postPts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}
+const postG=new THREE.CylinderGeometry(1.6,1.6,21,5),postM=new THREE.MeshLambertMaterial({color:pen.level>1?"#9fb6c4":"#7a5a38"});
+const posts=new THREE.InstancedMesh(postG,postM,postPts.length),M=new THREE.Matrix4();
+postPts.forEach((p,i)=>{M.makeTranslation(p[0],height(p[0],p[1])+10.5,p[1]);posts.setMatrixAt(i,M)});
+g.add(posts);
+// rails following terrain
+[6,12,18].forEach(h=>{const rp=[];
+for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(len/24));
+for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;rp.push(new THREE.Vector3(x,height(x,z)+h,z))}}
+rp.push(rp[0].clone());
+g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rp),new THREE.LineBasicMaterial({color:pen.level>1?"#cfe8ff":"#ffe1a3"})))});
+// gate on first edge midpoint
+const ga=pts[0],gb=pts[1],gx=(ga[0]+gb[0])/2,gz=(ga[1]+gb[1])/2,gy=height(gx,gz);
+pen.gate=[gx,gz];
+const gate=new THREE.Group();
+const gm=new THREE.MeshLambertMaterial({color:"#c0392b"}),wm=new THREE.MeshLambertMaterial({color:"#f2ead8"});
+[-14,14].forEach(off=>{const a=Math.atan2(gb[1]-ga[1],gb[0]-ga[0]);
+const p=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,30,6),gm);
+p.position.set(gx+Math.cos(a)*off,height(gx+Math.cos(a)*off,gz+Math.sin(a)*off)+15,gz+Math.sin(a)*off);gate.add(p)});
+const bar=new THREE.Mesh(new THREE.BoxGeometry(34,3.4,3.4),wm);
+bar.position.set(gx,gy+29,gz);bar.rotation.y=-Math.atan2(gb[1]-ga[1],gb[0]-ga[0]);gate.add(bar);
+const door=new THREE.Mesh(new THREE.BoxGeometry(26,17,1.6),new THREE.MeshLambertMaterial({color:"#8a9a7b",transparent:true,opacity:.85}));
+door.position.set(gx,gy+9,gz);door.rotation.y=bar.rotation.y;gate.add(door);
+g.add(gate);
+const lab=label(pen.name+" · GATE",gx,gy+52,gz,170);g.add(lab);lab.position.set(gx,gy+52,gz);
+const lab2=label(pen.name,pen.x,height(pen.x,pen.z)+64,pen.z,170);g.add(lab2);lab2.position.set(pen.x,height(pen.x,pen.z)+64,pen.z);
+return g;
+}
+function buildingGroup(b){
+const g=new THREE.Group(),y=height(b.x,b.z);
+const base=new THREE.Mesh(new THREE.BoxGeometry(52,26,42),new THREE.MeshLambertMaterial({color:b.type==="power"?"#38618c":b.type==="food"?"#a85b32":b.type==="hatchery"?"#7d4a8c":"#2e7d6b"}));
+base.position.set(b.x,y+13,b.z);g.add(base);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(40,18,4),new THREE.MeshLambertMaterial({color:"#5d4315"}));
+roof.rotation.y=Math.PI/4;roof.position.set(b.x,y+35,b.z);g.add(roof);
+if(b.type==="view"){const deck=new THREE.Mesh(new THREE.CylinderGeometry(30,30,5,10),new THREE.MeshLambertMaterial({color:"#c9a86a"}));deck.position.set(b.x,y+42,b.z);g.add(deck)}
+if(b.type==="power"){const mast=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,52,5),new THREE.MeshLambertMaterial({color:"#dfe8ee"}));mast.position.set(b.x,y+52,b.z);g.add(mast)}
+if(b.type==="hatchery"){const dome=new THREE.Mesh(new THREE.SphereGeometry(30,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:"#d9c6e8",transparent:true,opacity:.9}));dome.position.set(b.x,y+24,b.z);g.add(dome);
+const egg=new THREE.Mesh(new THREE.IcosahedronGeometry(9,1),new THREE.MeshLambertMaterial({color:"#f2ead8"}));egg.scale.y=1.35;egg.position.set(b.x,y+52,b.z);g.add(egg)}
+const lab=label(b.type==="power"?"⚡ Power":b.type==="food"?"🍖 Food":b.type==="hatchery"?"🏭 Hatchery":"🔭 Viewing",b.x,y+86,b.z,150);g.add(lab);lab.position.set(b.x,y+76,b.z);
+return g;
+}
+function addPen(x,z,r,level,name,id,points){
+const pts=points||Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return[Math.round(x+Math.cos(a)*r),Math.round(z+Math.sin(a)*r)]});
+const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cz=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+const area=polyArea(pts);
+const pen={id:id||uid++,x:Math.round(cx),z:Math.round(cz),r:Math.round(Math.sqrt(area/Math.PI)),points:pts,area:Math.round(area),perim:Math.round(polyPerim(pts)),level:level||1,name:name||("Paddock "+(G.pens.length+1)),integrity:100};
+G.pens.push(pen);const g=fenceGroup(pen);penGroups.set(pen.id,g);scene.add(g);selectedPen=pen;return pen;
+}
+function drawPreview(){
+if(previewGroup){scene.remove(previewGroup);previewGroup=null}
+if(!drawing.length)return;
+previewGroup=new THREE.Group();
+const pm=new THREE.MeshLambertMaterial({color:"#ff7a1a"});
+drawing.forEach(p=>{const post=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,26,6),pm);
+post.position.set(p[0],height(p[0],p[1])+13,p[1]);previewGroup.add(post);
+const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(4.5,0),new THREE.MeshBasicMaterial({color:"#ffd166"}));
+ball.position.set(p[0],height(p[0],p[1])+28,p[1]);previewGroup.add(ball)});
+if(drawing.length>1){const rp=drawing.map(p=>new THREE.Vector3(p[0],height(p[0],p[1])+16,p[1]));
+if(drawing.length>2)rp.push(rp[0].clone());
+previewGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rp),new THREE.LineBasicMaterial({color:"#ff7a1a"})))}
+scene.add(previewGroup);
+}
+function addFencePost(x,z){
+const err=validSpot(x,z);if(err)return toast(err);
+if(drawing.length>=24)return toast("24 posts max — close the fence.");
+const last=drawing[drawing.length-1];
+if(last&&Math.hypot(x-last[0],z-last[1])<45)return toast("Posts need 45m+ spacing.");
+if(drawing.length>2){
+const a=drawing[drawing.length-1];
+for(let i=0;i<drawing.length-2;i++)if(segCross(a,[x,z],drawing[i],drawing[i+1]))return toast("Fence line would cross itself.");
+}
+drawing.push([Math.round(x),Math.round(z)]);drawPreview();refreshUI();
+}
+function closeFence(){
+if(drawing.length<3)return toast("Place at least 3 fence posts.");
+const pts=drawing.slice();
+for(let i=1;i<pts.length-1;i++)if(segCross(pts[pts.length-1],pts[0],pts[i],pts[i+1]))return toast("Closing line crosses the fence — undo a post.");
+const area=polyArea(pts);
+if(area<12000)return toast("Enclosure too small — spread posts wider.");
+const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cz=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+if(G.pens.some(p=>penContains(p,cx,cz)||pointInPoly(p.x,p.z,pts)))return toast("Overlaps another paddock.");
+const cost=fenceCost(pts);
+if(G.cash<cost)return toast("Need "+fmt$(cost)+" ("+Math.round(polyPerim(pts))+"m fence + gate).");
+G.cash-=cost;drawing=[];drawPreview();
+const pen=addPen(cx,cz,0,1,null,null,pts);
+toast(pen.name+" built: "+Math.round(polyPerim(pts))+"m fence + gate 🚧 Hatch next.");
+tool="hatch";refreshUI();save(true);
+}
+function addBuilding(type,x,z,id){const b={id:id||uid++,type,x,z};G.buildings.push(b);const g=buildingGroup(b);bGroups.set(b.id,g);scene.add(g);return b}
+function addDino(sp,pen,x,z,escaped){
+const mesh=makeDino(sp);scene.add(mesh);
+const d={sp,pen:pen?pen.id:null,x:x??pen.x,z:z??pen.z,heading:Math.random()*6.28,t:Math.random()*10,escaped:!!escaped,mesh};
+dinos.push(d);return d;
+}
+function penById(id){return G.pens.find(p=>p.id===id)}
+function validSpot(x,z){
+if(!inBnd(x,z))return "Outside the ranch boundary.";
+const h=height(x,z);if(h<5)return "Too close to water.";
+const slope=Math.abs(height(x+40,z)-h)+Math.abs(height(x,z+40)-h);
+if(slope>55)return "Too steep — pick valley floor or a gentle bench.";
+return null;
+}
+function placeAt(x,z){
+if(tool==="pen"){addFencePost(x,z);return}
+if(tool==="hatch"){
+const pen=G.pens.find(p=>penContains(p,x,z))||G.pens.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
+if(!pen||(!penContains(pen,x,z)&&Math.hypot(pen.x-x,pen.z-z)>pen.r+90))return toast("Tap inside a paddock to release there.");
+const hatchery=G.buildings.find(b=>b.type==="hatchery");
+if(!hatchery){tool="hatchery";refreshUI();return toast("Build a Hatchery first 🏭 — eggs hatch there, then transport to the gate.");}
+const s=SPECIES[species],inside=dinos.filter(d=>d.pen===pen.id&&!d.escaped).length+transports.filter(t=>t.penId===pen.id).length;
+const cap=Math.max(2,Math.round((pen.area||pen.r*pen.r*3.14)/16000));
+if(inside>=cap)return toast(pen.name+" is full ("+cap+"). Build bigger.");
+if(s.danger>=9&&pen.level<2&&(pen.area||0)<85000)return toast(s.name+" needs a large paddock (85,000m²+) or Lv2 fence.");
+if(G.cash<s.cost)return toast("Need "+fmt$(s.cost)+".");
+G.cash-=s.cost;selectedPen=pen;
+spawnTransport(species,pen,hatchery);
+toast("🥚 "+s.name+" egg incubating at the Hatchery — transport will release it at "+pen.name+" gate.");
+refreshUI();save(true);return;
+}
+if(["view","power","food","hatchery"].includes(tool)){
+const err=validSpot(x,z);if(err)return toast(err);
+const cost=tool==="view"?1800:tool==="power"?2200:tool==="hatchery"?3000:1600;
+if(G.cash<cost)return toast("Need "+fmt$(cost)+".");
+G.cash-=cost;addBuilding(tool,x,z);
+toast(tool==="view"?"Viewing deck built 🔭":tool==="power"?"Power station online ⚡":tool==="hatchery"?"Hatchery online 🏭 Eggs hatch here, transport releases at gates.":"Food depot stocked 🍖");
+refreshUI();save(true);return;
+}
+if(tool==="look"){
+const pen=G.pens.find(p=>penContains(p,x,z));
+if(pen){selectedPen=pen;showPen(pen)}else hidePanel();
+}
+}
+function showPen(pen){
+const inside=dinos.filter(d=>d.pen===pen.id);
+$("panel").style.display="block";
+$("panel").innerHTML="<h3>"+pen.name+"</h3><p>"+(pen.area?pen.area.toLocaleString()+"m² · "+pen.perim+"m fence · ":"")+"Fence Lv"+pen.level+" · Integrity "+Math.round(pen.integrity)+"%<br>Dinosaurs: "+(inside.map(d=>SPECIES[d.sp].name+(d.escaped?" (ESCAPED!)":"")).join(", ")||"none yet")+"</p>"+
+"<button id='upFence'>Upgrade fence $2,500</button> <button id='fixFence'>Repair $600</button> <button id='closeP'>Close</button>";
+$("closeP").onclick=hidePanel;
+$("upFence").onclick=()=>{if(G.cash<2500)return toast("Need $2,500");G.cash-=2500;pen.level=2;pen.integrity=100;
+scene.remove(penGroups.get(pen.id));const g=fenceGroup(pen);penGroups.set(pen.id,g);scene.add(g);showPen(pen);refreshUI();save(true)};
+$("fixFence").onclick=()=>{if(G.cash<600)return toast("Need $600");G.cash-=600;pen.integrity=100;showPen(pen);refreshUI();save(true)};
+}
+function hidePanel(){$("panel").style.display="none"}
+const CONTRACT_POOL=[
+{title:"Valley Showcase",party:"Tourism Board",desc:"Reach 60 appeal with dinosaurs on display.",check:()=>appeal()>=60,prog:()=>appeal()+"/60 appeal",reward:6000,rep:6},
+{title:"Safe Hands",party:"Insurance Co.",desc:"Own 2 paddocks with integrity above 85%.",check:()=>G.pens.filter(p=>p.integrity>85).length>=2,prog:()=>G.pens.filter(p=>p.integrity>85).length+"/2 safe paddocks",reward:4500,rep:5},
+{title:"Guest Ready",party:"Cruise Line",desc:"Build 2 viewing decks.",check:()=>viewing()>=2,prog:()=>viewing()+"/2 decks",reward:4000,rep:4},
+{title:"Big Draw",party:"Film Studio",desc:"House a Triceratops or Stegosaurus.",check:()=>dinos.some(d=>["trike","stego"].includes(d.sp)),prog:()=>dinos.some(d=>["trike","stego"].includes(d.sp))?"done":"not yet",reward:7000,rep:7},
+{title:"Apex Permit",party:"State Parks",desc:"House a T. rex without an escape.",check:()=>dinos.some(d=>d.sp==="trex"&&!d.escaped),prog:()=>dinos.some(d=>d.sp==="trex")?"housed":"no T. rex",reward:15000,rep:10}
+];
+function showContracts(){
+$("panel").style.display="block";
+let h="<h3>📋 Contracts</h3><p>Complete contracts for cash and rating. Progress checks every day.</p>";
+CONTRACT_POOL.forEach((c,i)=>{
+const active=G.contracts.includes(i),done=G.contracts.includes("done"+i);
+h+="<div class='contract'><b>"+c.title+"</b> · "+c.party+"<br>"+c.desc+"<br><i>"+c.prog()+"</i> · "+fmt$(c.reward)+" · rating +"+c.rep+"<br>"+
+(done?"✅ Complete":active?"⏳ Active":"<button data-contract='"+i+"'>Accept</button>")+"</div>";
+});
+h+="<button id='closeP'>Close</button>";
+$("panel").innerHTML=h;$("closeP").onclick=hidePanel;
+document.querySelectorAll("[data-contract]").forEach(b=>b.onclick=()=>{G.contracts.push(+b.dataset.contract);toast("Contract accepted 📋");showContracts();save(true)});
+}
+function checkContracts(){
+CONTRACT_POOL.forEach((c,i)=>{
+if(G.contracts.includes(i)&&c.check()){
+G.contracts=G.contracts.filter(x=>x!==i);G.contracts.push("done"+i);G.done++;
+G.cash+=c.reward;G.rating=clamp(G.rating+c.rep,0,100);
+toast("Contract complete: "+c.title+" +"+fmt$(c.reward)+" 🎉");
+}});
+}
+function refreshUI(){
+$("top").innerHTML=
+"<span class='chip'>🦖 <b>Valley Breach</b></span>"+
+"<span class='chip'>💵 <b>"+fmt$(G.cash)+"</b></span>"+
+"<span class='chip'>⭐ <b>"+Math.round(G.rating)+"</b></span>"+
+"<span class='chip'>📅 Day <b>"+G.day+"</b></span>"+
+"<span class='chip'>👥 <b>"+G.guests+"</b></span>"+
+"<span class='chip'>🦕 <b>"+dinos.length+"</b></span>"+
+"<span class='chip'>⚡ <b>"+Math.round(powerUse())+"/"+powerCap()+"</b></span>"+
+"<span class='chip'>🍖 <b>"+Math.round(foodUse())+"/"+foodCap()+"</b></span>";
+const t=$("tools");t.innerHTML="";
+TOOLS.forEach(o=>{const b=document.createElement("button");b.textContent=o.l;b.className=tool===o.id?"on":"";
+b.onclick=()=>{if(o.id==="contracts"){showContracts();return}if(o.id==="save"){save();return}
+tool=o.id;mode=(o.id==="drone"||o.id==="truck")?o.id:"god";refreshUI()};t.appendChild(b)});
+const sp=document.createElement("button");sp.textContent=G.speed===1?"⏩ Speed":"⏸ Normal";
+sp.onclick=()=>{G.speed=G.speed===1?4:1;refreshUI()};t.appendChild(sp);
+const rs=document.createElement("button");rs.textContent="↺ Reset";
+rs.onclick=()=>{if(confirm("Reset Valley Breach and clear the saved park?")){localStorage.removeItem("valley-breach-v1");location.reload()}};t.appendChild(rs);
+const sub=$("sub");sub.innerHTML="";
+if(tool==="pen"){
+[["👆 Tap posts","tap"],["✏️ Drag draw","drag"]].forEach(([l,m])=>{const b=document.createElement("button");b.textContent=l;b.className=drawMode===m?"on":"";b.onclick=()=>{drawMode=m;refreshUI()};sub.appendChild(b)});
+const undo=document.createElement("button");undo.textContent="↩ Undo post";undo.disabled=!drawing.length;
+undo.onclick=()=>{drawing.pop();drawPreview();refreshUI()};sub.appendChild(undo);
+const close=document.createElement("button");close.textContent=drawing.length>2?"✅ Close & Build "+fmt$(fenceCost(drawing))+" ("+Math.round(polyPerim(drawing))+"m + gate)":"✅ Close & Build";
+close.disabled=drawing.length<3;close.onclick=closeFence;sub.appendChild(close);
+const cancel=document.createElement("button");cancel.textContent="✕ Cancel";cancel.disabled=!drawing.length;
+cancel.onclick=()=>{drawing=[];drawPreview();refreshUI()};sub.appendChild(cancel);
+hint(drawMode==="tap"?"Tap the valley floor to drop fence posts around your enclosure, then Close & Build. Cost = $7/m + $800 gate.":"Drag on the terrain to draw the fence line, release, then Close & Build. Cost = $7/m + $800 gate.");
+}
+else if(tool==="hatchery")hint("Tap to build the Hatchery ($3,000). Eggs incubate here; a transport truck carries each dinosaur to its paddock gate and releases it.");
+else if(tool==="hatch"){Object.entries(SPECIES).forEach(([id,s])=>{const b=document.createElement("button");b.textContent=s.name+" "+fmt$(s.cost);b.className=species===id?"on":"";b.onclick=()=>{species=id;refreshUI()};sub.appendChild(b)});
+hint("Pick a species, then tap inside a paddock. Egg hatches at the Hatchery, transport drives it to the gate and releases it.");}
+else if(tool==="view")hint("Tap near a paddock to build a viewing deck ($1,800). Decks multiply guest income.");
+else if(tool==="power")hint("Tap to build a power station ($2,200, +60⚡). Fences need power.");
+else if(tool==="food")hint("Tap to build a food depot ($1,600, +45🍖). Hungry dinosaurs test fences.");
+else if(tool==="drone")hint("Drone: drag to look, Gas/Brake fly, ▲▼ altitude. Tap Look to build again.");
+else if(tool==="truck")hint("Truck: Gas/Brake + ◀ ▶ steer. Tap Look to build again.");
+else hint("Drag to orbit · pinch/scroll to zoom · two-finger drag or WASD to pan. Draw a fence with Enclosure to start.");
+if(mode!=="god"){
+[["◀","left"],["Gas","gas"],["Brake","brake"],["▶","right"],["▲","up"],["▼","down"]].forEach(([l,k])=>{
+const b=document.createElement("button");b.textContent=l;
+b.onpointerdown=e=>{e.preventDefault();keys[k]=true};b.onpointerup=b.onpointerleave=()=>keys[k]=false;sub.appendChild(b)});
+}
+}
+// ---------- camera / input ----------
+let mode="god",yaw=.7,pitch=.62,dist=1350,target=new THREE.Vector3(250,60,-1350);
+let drone={x:900,y:420,z:600,yaw:2.6,pitch:-.25,speed:0};
+let truck={x:1150,z:0,heading:3.1,speed:0};
+const truckMesh=new THREE.Group();
+{
+const cab=new THREE.Mesh(new THREE.BoxGeometry(16,10,12),new THREE.MeshLambertMaterial({color:"#e8e2d4"}));cab.position.y=9;truckMesh.add(cab);
+const bed=new THREE.Mesh(new THREE.BoxGeometry(14,7,12),new THREE.MeshLambertMaterial({color:"#2e7d6b"}));bed.position.set(-13,7,0);truckMesh.add(bed);
+[[-10,-7],[-10,7],[8,-7],[8,7]].forEach(p=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,2.4,10),new THREE.MeshLambertMaterial({color:"#222"}));w.rotation.x=Math.PI/2;w.position.set(p[0],3.4,p[1]);truckMesh.add(w)});
+scene.add(truckMesh);
+}
+const keys={};
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true});
+addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
+const pointers=new Map();let downAt=0,downXY=null,moved=0,pinchD=0;
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+let dragDrawing=false;
+function terrainHit(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);const hit=ray.intersectObject(window.__terrain)[0];return hit?hit.point:null}
+ren.domElement.addEventListener("pointerdown",e=>{pointers.set(e.pointerId,[e.clientX,e.clientY]);downAt=performance.now();downXY=[e.clientX,e.clientY];moved=0;
+if(tool==="pen"&&drawMode==="drag"&&mode==="god"){const p=terrainHit(e);if(p){dragDrawing=true;addFencePost(p.x,p.z)}}
+if(pointers.size===2){const p=[...pointers.values()];pinchD=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}});
+ren.domElement.addEventListener("pointermove",e=>{
+if(!pointers.has(e.pointerId))return;
+const prev=pointers.get(e.pointerId),dx=e.clientX-prev[0],dy=e.clientY-prev[1];
+pointers.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+if(pointers.size===2){const p=[...pointers.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
+if(pinchD)dist=clamp(dist*pinchD/Math.max(d,1),220,5200);pinchD=d;
+target.x-=dx*dist/900;target.z-=dy*dist/900;return}
+if(dragDrawing){const p=terrainHit(e);if(p){const last=drawing[drawing.length-1];if(!last||Math.hypot(p.x-last[0],p.z-last[1])>=70)addFencePost(p.x,p.z)}}
+else if(mode==="drone"){drone.yaw-=dx*.005;drone.pitch=clamp(drone.pitch-dy*.004,-1.1,.6)}
+else{yaw-=dx*.005;pitch=clamp(pitch+dy*.004,.14,1.35)}
+});
+ren.domElement.addEventListener("pointerup",e=>{
+pointers.delete(e.pointerId);
+if(dragDrawing){dragDrawing=false;if(drawing.length>2)toast(drawing.length+" posts drawn — tap Close & Build ✅");refreshUI();return}
+if(moved<9&&performance.now()-downAt<450&&mode==="god"){
+ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);
+const hit=ray.intersectObject(window.__terrain)[0];
+if(hit)placeAt(hit.point.x,hit.point.z);
+}});
+ren.domElement.addEventListener("pointercancel",e=>pointers.delete(e.pointerId));
+ren.domElement.addEventListener("wheel",e=>{dist=clamp(dist*(e.deltaY>0?1.12:.89),220,5200)},{passive:true});
+addEventListener("resize",()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+// minimap
+function drawMap(){
+const c=$("map").getContext("2d");c.clearRect(0,0,264,264);
+const X=x=>(x+3000)/5600*264,Z=z=>(z+3900)/6500*264;
+c.fillStyle="#1597b8";c.fillRect(0,0,264,264);
+c.beginPath();BND.forEach((p,i)=>i?c.lineTo(X(p[0]),Z(p[1])):c.moveTo(X(p[0]),Z(p[1])));c.closePath();
+c.fillStyle="#3f7d3a";c.fill();c.strokeStyle="#ffd400";c.lineWidth=2;c.stroke();
+POND.forEach(r=>{c.beginPath();r.forEach((p,i)=>i?c.lineTo(X(p[0]),Z(p[1])):c.moveTo(X(p[0]),Z(p[1])));c.closePath();c.fillStyle="#25b3c7";c.fill()});
+G.pens.forEach(p=>{c.beginPath();if(p.points){p.points.forEach((q,i)=>i?c.lineTo(X(q[0]),Z(q[1])):c.moveTo(X(q[0]),Z(q[1])));c.closePath()}else c.arc(X(p.x),Z(p.z),Math.max(3,p.r/5600*264),0,7);c.strokeStyle="#ffd166";c.lineWidth=2;c.stroke()});
+transports.forEach(t=>{c.fillStyle="#ff7a1a";c.fillRect(X(t.x)-3,Z(t.z)-3,6,6)});
+dinos.forEach(d=>{c.fillStyle=d.escaped?"#ff3b30":"#fff";c.beginPath();c.arc(X(d.x),Z(d.z),3,0,7);c.fill()});
+c.fillStyle="#ff7a1a";c.beginPath();c.arc(X(target.x),Z(target.z),4,0,7);c.fill();
+}
+// ---------- hatchery transport ----------
+function spawnTransport(sp,pen,hatchery){
+const egg=new THREE.Mesh(new THREE.IcosahedronGeometry(8,1),new THREE.MeshLambertMaterial({color:"#f2ead8"}));
+egg.scale.y=1.35;egg.position.set(hatchery.x,height(hatchery.x,hatchery.z)+34,hatchery.z);scene.add(egg);
+const lab=label("🥚 "+SPECIES[sp].name,hatchery.x,height(hatchery.x,hatchery.z)+66,hatchery.z,150);
+transports.push({sp,penId:pen.id,phase:"egg",t:3,x:hatchery.x,z:hatchery.z,mesh:egg,lab,heading:0});
+}
+function transportMesh(){
+const g=new THREE.Group();
+const cab=new THREE.Mesh(new THREE.BoxGeometry(18,12,14),new THREE.MeshLambertMaterial({color:"#e8e2d4"}));cab.position.set(16,10,0);g.add(cab);
+const crate=new THREE.Mesh(new THREE.BoxGeometry(30,22,20),new THREE.MeshLambertMaterial({color:"#7d4a8c"}));crate.position.set(-10,14,0);g.add(crate);
+const stripe=new THREE.Mesh(new THREE.BoxGeometry(30,4,21),new THREE.MeshLambertMaterial({color:"#ffd166"}));stripe.position.set(-10,22,0);g.add(stripe);
+[[-18,-10],[-18,10],[16,-10],[16,10]].forEach(p=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(4.4,4.4,3,10),new THREE.MeshLambertMaterial({color:"#222"}));w.rotation.x=Math.PI/2;w.position.set(p[0],4.4,p[1]);g.add(w)});
+return g;
+}
+function stepTransports(dt){
+for(let i=transports.length-1;i>=0;i--){const t=transports[i],pen=penById(t.penId);
+if(!pen){scene.remove(t.mesh);if(t.lab)scene.remove(t.lab);transports.splice(i,1);continue}
+if(t.phase==="egg"){t.t-=dt;t.mesh.rotation.y+=dt*1.4;t.mesh.position.y+=Math.sin(performance.now()*.01)*.04;
+if(t.t<=0){scene.remove(t.mesh);if(t.lab)scene.remove(t.lab);
+t.mesh=transportMesh();scene.add(t.mesh);t.phase="drive";
+t.lab=label("🚚 "+SPECIES[t.sp].name+" → "+pen.name,t.x,height(t.x,t.z)+58,t.z,190);
+toast("🚚 "+SPECIES[t.sp].name+" loaded — transport heading to "+pen.name+" gate.");}
+continue}
+const gate=pen.gate||[pen.x,pen.z],dx=gate[0]-t.x,dz=gate[1]-t.z,dist=Math.hypot(dx,dz);
+t.heading=Math.atan2(dx,dz);
+const sp=175*dt;
+if(dist<Math.max(26,sp)){
+// release just inside the gate, toward centroid
+const ix=gate[0]+(pen.x-gate[0])*.22,iz=gate[1]+(pen.z-gate[1])*.22;
+scene.remove(t.mesh);if(t.lab)scene.remove(t.lab);transports.splice(i,1);
+addDino(t.sp,pen,ix,iz);
+toast("🦖 "+SPECIES[t.sp].name+" released into "+pen.name+"!");
+refreshUI();save(true);continue;
+}
+t.x+=dx/dist*sp;t.z+=dz/dist*sp;
+const y=height(t.x,t.z);
+t.mesh.position.set(t.x,Math.max(y,2)+1,t.z);
+t.mesh.rotation.y=t.heading-Math.PI/2;
+if(t.lab)t.lab.position.set(t.x,Math.max(y,2)+58,t.z);
+}}
+// ---------- simulation ----------
+let dayT=0,stormT=0;
+function daily(){
+G.day++;
+const a=appeal(),deckBonus=1+viewing()*.35;
+G.guests=dinos.length?Math.round((20+a*2.2)*deckBonus*(G.rating/60)):0;
+const income=G.guests*14;
+const upkeep=180+G.pens.length*90+dinos.length*45+G.buildings.length*70;
+G.cash+=income-upkeep;
+if(powerUse()>powerCap()){G.rating=clamp(G.rating-3,0,100);toast("⚡ Power shortfall — fences weakening!")}
+if(foodUse()>foodCap()){G.rating=clamp(G.rating-3,0,100);toast("🍖 Food shortfall — dinosaurs restless!")}
+G.pens.forEach(p=>{
+const danger=dinos.filter(d=>d.pen===p.id&&!d.escaped).reduce((s,d)=>s+SPECIES[d.sp].danger,0);
+p.integrity=clamp(p.integrity-danger*.35/(p.level*1.8)+(powerUse()<=powerCap()?1.2:-2),0,100);
+if(danger>0&&p.integrity<38&&Math.random()<.45)breach(p);
+});
+if(Math.random()<.16){stormT=18;toast("🌧 Trade-wind storm rolling over the pali — fences under strain!")}
+checkContracts();
+if(G.cash<0){G.rating=clamp(G.rating-4,0,100);toast("💸 In the red — rating falling. Complete a contract!")}
+refreshUI();save(true);
+}
+function breach(pen){
+const inside=dinos.filter(d=>d.pen===pen.id&&!d.escaped);if(!inside.length)return;
+const d=inside.sort((a,b)=>SPECIES[b.sp].danger-SPECIES[a.sp].danger)[0];
+d.escaped=true;pen.integrity=Math.max(12,pen.integrity-25);G.rating=clamp(G.rating-8,0,100);
+toast("🚨 BREACH! "+SPECIES[d.sp].name+" escaped "+pen.name+"! Tap it in Look mode to recapture ($1,200).");
+refreshUI();
+}
+// recapture by tapping near escaped dino in look mode
+const _placeAt=placeAt;
+placeAt=function(x,z){
+if(tool==="look"){
+const d=dinos.find(d=>d.escaped&&Math.hypot(d.x-x,d.z-z)<170);
+if(d){if(G.cash<1200)return toast("Need $1,200 for the recapture team.");
+G.cash-=1200;const pen=penById(d.pen);d.escaped=false;
+if(pen){d.x=pen.x;d.z=pen.z;pen.integrity=Math.max(pen.integrity,55)}
+G.rating=clamp(G.rating+3,0,100);toast(SPECIES[d.sp].name+" recaptured ✅");refreshUI();save(true);return}
+}
+_placeAt(x,z);
+};
+function stepDinos(dt){
+dinos.forEach(d=>{
+d.t-=dt;
+const pen=penById(d.pen);
+if(d.t<=0){d.t=2+Math.random()*4;d.heading=Math.random()*Math.PI*2}
+let sp=SPECIES[d.sp].size*7*(d.escaped?2.1:1);
+let nx2=d.x+Math.sin(d.heading)*sp*dt,nz2=d.z+Math.cos(d.heading)*sp*dt;
+if(!d.escaped&&pen){
+if(!penContains(pen,nx2,nz2)){d.heading=Math.atan2(pen.x-d.x,pen.z-d.z)+(Math.random()-.5);nx2=d.x;nz2=d.z}
+}else if(!inBnd(nx2,nz2)){d.heading+=Math.PI;nz2=d.z;nx2=d.x}
+d.x=nx2;d.z=nz2;
+const y=height(d.x,d.z);
+d.mesh.position.set(d.x,Math.max(y,2),d.z);
+d.mesh.rotation.y=d.heading-Math.PI/2;
+const legs=d.mesh.userData.legs,ph=performance.now()*.006*sp/7;
+legs.forEach((l,i)=>l.rotation.z=Math.sin(ph+(i%2?Math.PI:0))*.45);
+d.mesh.position.y+=Math.abs(Math.sin(ph))*1.2;
+});
+}
+// restore or starter park
+const savedDinos=load();
+if(G.pens.length){
+G.pens.slice().forEach(p=>{const g=fenceGroup(p);penGroups.set(p.id,g);scene.add(g)});
+G.buildings.slice().forEach(b=>{const g=buildingGroup(b);bGroups.set(b.id,g);scene.add(g)});
+(savedDinos||[]).forEach(d=>addDino(d.sp,penById(d.pen),d.x,d.z,d.escaped));
+toast("Saved park restored 🦖");
+}else{
+const pen=addPen(250,-1350,190,1,"Kaʻaʻawa Paddock");
+addBuilding("view",560,-1120);addBuilding("hatchery",760,-980);
+addDino("gally",pen,200,-1400);addDino("gally",pen,310,-1290);addDino("compy",pen,250,-1350);
+hint("Starter paddock + Hatchery ready. Draw your own fence with Enclosure, hatch dinosaurs, accept a contract.");
+}
+refreshUI();drawMap();
+$("msg").style.display="none";
+let last=performance.now(),mapT=0;
+function loop(now){
+requestAnimationFrame(loop);
+const dt=Math.min(.05,(now-last)/1000)*G.speed;last=now;
+// pan keys
+const pan=dist*.9*dt;
+if(keys.w)target.z-=pan;if(keys.s)target.z+=pan;if(keys.a)target.x-=pan;if(keys.d)target.x+=pan;
+target.x=clamp(target.x,-3000,2600);target.z=clamp(target.z,-3900,2600);
+target.y=lerp(target.y,Math.max(height(target.x,target.z),10)+30,.08);
+if(mode==="drone"){
+if(keys.gas)drone.speed=clamp(drone.speed+dt*260,-160,420);
+else if(keys.brake)drone.speed=clamp(drone.speed-dt*320,-160,420);
+else drone.speed*=.985;
+if(keys.left)drone.yaw+=dt*1.1;if(keys.right)drone.yaw-=dt*1.1;
+if(keys.up)drone.y+=dt*180;if(keys.down)drone.y-=dt*180;
+drone.x+=Math.sin(drone.yaw)*drone.speed*dt;drone.z+=Math.cos(drone.yaw)*drone.speed*dt;
+drone.y=clamp(drone.y,height(drone.x,drone.z)+26,1500);
+cam.position.set(drone.x,drone.y,drone.z);
+cam.lookAt(drone.x+Math.sin(drone.yaw)*100,drone.y+Math.tan(drone.pitch)*100,drone.z+Math.cos(drone.yaw)*100);
+$("rose").style.transform="rotate("+(-drone.yaw*180/Math.PI)+"deg)";
+}else if(mode==="truck"){
+if(keys.gas)truck.speed=clamp(truck.speed+dt*90,-40,150);
+else if(keys.brake)truck.speed=clamp(truck.speed-dt*130,-40,150);
+else truck.speed*=.97;
+if(keys.left)truck.heading+=dt*.9*Math.sign(truck.speed||1);
+if(keys.right)truck.heading-=dt*.9*Math.sign(truck.speed||1);
+const tx=truck.x+Math.sin(truck.heading)*truck.speed*dt,tz=truck.z+Math.cos(truck.heading)*truck.speed*dt;
+if(inBnd(tx,tz)){truck.x=tx;truck.z=tz}
+truckMesh.position.set(truck.x,height(truck.x,truck.z)+2,truck.z);
+truckMesh.rotation.y=truck.heading-Math.PI/2;
+const bx=truck.x-Math.sin(truck.heading)*150,bz=truck.z-Math.cos(truck.heading)*150;
+cam.position.lerp(new THREE.Vector3(bx,height(bx,bz)+85,bz),.08);
+cam.lookAt(truck.x,height(truck.x,truck.z)+22,truck.z);
+target.set(truck.x,target.y,truck.z);
+$("rose").style.transform="rotate("+(-truck.heading*180/Math.PI)+"deg)";
+}else{
+truckMesh.position.set(truck.x,height(truck.x,truck.z)+2,truck.z);
+truckMesh.rotation.y=truck.heading-Math.PI/2;
+cam.position.set(
+target.x+Math.sin(yaw)*Math.cos(pitch)*dist,
+target.y+Math.sin(pitch)*dist,
+target.z+Math.cos(yaw)*Math.cos(pitch)*dist);
+cam.lookAt(target);
+$("rose").style.transform="rotate("+(yaw*180/Math.PI)+"deg)";
+}
+stepDinos(dt);stepTransports(dt);
+if(stormT>0){stormT-=dt;scene.fog.near=700;scene.fog.far=3800;scene.background.set("#8fb8c9");
+G.pens.forEach(p=>p.integrity=clamp(p.integrity-dt*.25,0,100))}
+else{scene.fog.near=1800;scene.fog.far=8000;scene.background.set("#aee3f5")}
+ocean.position.y=.4+Math.sin(now*.0006)*.35;
+dayT+=dt;if(dayT>26){dayT=0;daily()}
+mapT+=dt;if(mapT>.5){mapT=0;drawMap()}
+ren.render(scene,cam);
+}
+requestAnimationFrame(loop);
+})();
+</script></body></html>
