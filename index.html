@@ -182,8 +182,8 @@ function powerUse(){return G.pens.length*8+dinos.length*2+G.buildings.filter(b=>
 function foodCap(){return 10+G.buildings.filter(b=>b.type==="food").length*45}
 function foodUse(){return dinos.reduce((s,d)=>s+SPECIES[d.sp].size*4,0)}
 function viewing(){return G.buildings.filter(b=>b.type==="view").length}
-function save(silent){try{localStorage.setItem("valley-breach-v2",JSON.stringify({G,dinos:dinos.map(d=>({sp:d.sp,pen:d.pen,x:d.x,z:d.z,escaped:d.escaped}))}));if(!silent)toast("Park saved 💾")}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem("valley-breach-v2"));if(s&&s.G){G=s.G;uid=1000;return s.dinos||[]}}catch(e){}return null}
+function save(silent){try{localStorage.setItem("valley-breach-v3",JSON.stringify({G,dinos:dinos.map(d=>({sp:d.sp,pen:d.pen,x:d.x,z:d.z,escaped:d.escaped}))}));if(!silent)toast("Park saved 💾")}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("valley-breach-v3"));if(s&&s.G){G=s.G;uid=1000;return s.dinos||[]}}catch(e){}return null}
 // procedural low-poly dinosaur
 function makeDino(sp){
 const s=SPECIES[sp],g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:s.color}),dark=new THREE.MeshLambertMaterial({color:"#4a3a28"});
@@ -367,7 +367,7 @@ tool=o.id;mode=(o.id==="drone"||o.id==="truck")?o.id:"god";refreshUI()};t.append
 const sp=document.createElement("button");sp.textContent=G.speed===1?"⏩ Speed":"⏸ Normal";
 sp.onclick=()=>{G.speed=G.speed===1?4:1;refreshUI()};t.appendChild(sp);
 const rs=document.createElement("button");rs.textContent="↺ Reset";
-rs.onclick=()=>{if(confirm("Reset Valley Breach and clear the saved park?")){localStorage.removeItem("valley-breach-v2");location.reload()}};t.appendChild(rs);
+rs.onclick=()=>{if(confirm("Reset Valley Breach and clear the saved park?")){localStorage.removeItem("valley-breach-v3");location.reload()}};t.appendChild(rs);
 const sub=$("sub");sub.innerHTML="";
 if(tool==="pen"){
 Object.entries(PRESETS).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name+" "+fmt$(p.cost);b.className=preset===id?"on":"";b.onclick=()=>{preset=id;refreshUI()};sub.appendChild(b)});
@@ -388,7 +388,7 @@ b.onpointerdown=e=>{e.preventDefault();keys[k]=true};b.onpointerup=b.onpointerle
 }
 }
 // ---------- camera / input ----------
-let mode="god",yaw=.7,pitch=.62,dist=1350,target=new THREE.Vector3(250,60,-1350);
+let mode="god",yaw=.7,pitch=.62,dist=1550,target=new THREE.Vector3(150,90,-1850);
 let drone={x:900,y:420,z:600,yaw:2.6,pitch:-.25,speed:0};
 let truck={x:1150,z:0,heading:3.1,speed:0};
 const truckMesh=new THREE.Group();
@@ -498,7 +498,7 @@ legs.forEach((l,i)=>l.rotation.z=Math.sin(ph+(i%2?Math.PI:0))*.45);
 d.mesh.position.y+=Math.abs(Math.sin(ph))*1.2;
 });
 }
-// restore or starter park
+// restore saved park, otherwise start empty in the north valley
 const savedDinos=load();
 if(G.pens.length){
 G.pens.slice().forEach(p=>{const g=fenceGroup(p);penGroups.set(p.id,g);scene.add(g)});
@@ -506,10 +506,7 @@ G.buildings.slice().forEach(b=>{const g=buildingGroup(b);bGroups.set(b.id,g);sce
 (savedDinos||[]).forEach(d=>addDino(d.sp,penById(d.pen),d.x,d.z,d.escaped));
 toast("Saved park restored 🦖");
 }else{
-const pen=addPen(250,-1350,190,1,"Kaʻaʻawa Paddock");
-addBuilding("view",560,-1120);
-addDino("gally",pen,200,-1400);addDino("gally",pen,310,-1290);addDino("compy",pen,250,-1350);
-hint("Starter paddock ready. Place preset enclosures, hatch dinosaurs, accept a contract.");
+hint("Empty north valley. Place a preset enclosure to start your park, then hatch dinosaurs and accept a contract.");
 }
 refreshUI();drawMap();
 $("msg").style.display="none";
