@@ -1,45 +1,27 @@
-# Valley Breach — Kualoa Dinosaur Park
+# Valley Breach — Parkbreach in Kualoa Valley
 
-Build a dinosaur park in the real Kualoa valley. Terrain is the USGS 3DEP
-1 m lidar DEM (HI_NOAAMauiOahu_2020_B20, U.S. public domain) aggregated to a
-20 m grid, with the ridge-crest ranch boundary to Puʻu ʻŌhulehule, Mōliʻi
-Pond, Mokoliʻi, dense low-poly forest, minimap and compass — the KDLP look,
-with Parkbreach-style park mechanics instead of tours.
+The actual [Parkbreach](https://sabertoothlyon.github.io/parkbreach/) game —
+its dinosaur models, UI, species roster, contracts, research, rides, guests,
+storms, FPS breach escape and hidden Easter eggs — with only the map swapped:
+the [KDLP](https://sabertoothlyon.github.io/kdlp/) USGS 3DEP 1 m lidar terrain
+(HI_NOAAMauiOahu_2020_B20, U.S. public domain, aggregated to a 20 m grid) of
+Kualoa Ranch.
 
-## Play
-- **Enclosure**: tap valley floor to place a circular paddock (120/170/230 m).
-- **Hatch**: pick a species (Compsognathus → T. rex), tap inside a paddock.
-  Appeal draws guests; danger tests fence integrity.
-- **Viewing / Power / Food**: decks multiply income; fences need power;
-  hungry dinosaurs get restless.
-- **Contracts**: accept and complete for cash and rating.
-- **Breaches**: weak fences, power/food shortfalls and trade-wind storms can
-  let dinosaurs escape. Tap an escaped dinosaur in Look mode to recapture.
-- **Drone / Truck**: fly or drive the valley. God view: drag orbit,
-  pinch/scroll zoom, WASD / two-finger pan.
-- Park saves to localStorage automatically.
+The Parkbreach 42×42 build grid sits empty on a flattened north Kaʻaʻawa
+Valley plateau, so every Parkbreach system keeps its flat-ground behaviour,
+while the full valley rises around it: Koʻolau pali, the yellow ridge-crest
+ranch boundary to Puʻu ʻŌhulehule, Mōliʻi Pond, Mokoliʻi and Kāneʻohe Bay,
+with a Kualoa minimap and compass.
 
 Live: https://sabertoothlyon.github.io/valley-breach/
 
-## Enclosures & hatching
+## Play
+- Build pens, stock dinosaurs, keep visitors happy, take contracts, grow
+  your rating and make the park pay — exactly as in Parkbreach.
+- Lakes and hills are player-built Parkbreach tiles; the valley starts empty.
+- Roam the park in first person, and survive the breach when the storm hits.
+- Park saves to localStorage (separate from Parkbreach's save).
 
-Gameplay follows Parkbreach: preset enclosures (Small $4,500 / Medium
-$8,000 / Large $14,000) placed with a tap — no fence drawing. Pick a
-species and tap inside a paddock to hatch it there. Capacity and
-dangerous-species rules use the enclosure size; fence integrity,
-upgrades, storms, breaches and recapture work as in Parkbreach.
-
-## Full Parkbreach port
-- **47 species** from Parkbreach (herbivores, pack hunters, apex, hybrids,
-  flyers that circle their pen, marine species that swim Mōliʻi Pond),
-  with herd cohesion, grazing/sleep cycles, stalk pauses and fence-testing.
-- **Ranger station** (cheaper recapture, slower fence decay) and
-  **Research lab** (unlocks hybrids; apex need a contract or research).
-- **10 contracts**, including herd, sky & sea, research and full-valley goals.
-- **🚶 FPS Roam**: first-person walk (WASD/arrows + drag look, Shift sprint,
-  `?fps` deep link). When a dinosaur breaches, FPS becomes the **escape
-  phase**: carnivores stalk and charge you — tranq the escapee (3 hits,
-  aim with the crosshair) for a bonus, or black out trying.
-- **9 Easter eggs** hidden around the valley (Jeep #12, Barbasol can,
-  East Dock sign, Explorers #04/#05, Jeep #18, unfinished visitor center,
-  triceratops field, maintenance shed) — walk/drive/fly near one to find it.
+Three.js r128 and its postprocessing examples are vendored in `assets/`
+(same versions Parkbreach loads from CDN) so the game also runs offline of
+the CDN. `assets/dem.bin` is the gzipped KDLP elevation grid.
