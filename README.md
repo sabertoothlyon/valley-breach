@@ -28,3 +28,18 @@ $8,000 / Large $14,000) placed with a tap — no fence drawing. Pick a
 species and tap inside a paddock to hatch it there. Capacity and
 dangerous-species rules use the enclosure size; fence integrity,
 upgrades, storms, breaches and recapture work as in Parkbreach.
+
+## Full Parkbreach port
+- **47 species** from Parkbreach (herbivores, pack hunters, apex, hybrids,
+  flyers that circle their pen, marine species that swim Mōliʻi Pond),
+  with herd cohesion, grazing/sleep cycles, stalk pauses and fence-testing.
+- **Ranger station** (cheaper recapture, slower fence decay) and
+  **Research lab** (unlocks hybrids; apex need a contract or research).
+- **10 contracts**, including herd, sky & sea, research and full-valley goals.
+- **🚶 FPS Roam**: first-person walk (WASD/arrows + drag look, Shift sprint,
+  `?fps` deep link). When a dinosaur breaches, FPS becomes the **escape
+  phase**: carnivores stalk and charge you — tranq the escapee (3 hits,
+  aim with the crosshair) for a bonus, or black out trying.
+- **9 Easter eggs** hidden around the valley (Jeep #12, Barbasol can,
+  East Dock sign, Explorers #04/#05, Jeep #18, unfinished visitor center,
+  triceratops field, maintenance shed) — walk/drive/fly near one to find it.

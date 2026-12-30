@@ -158,19 +158,60 @@ label("Mokoliʻi",2129,120,1048,170);
 label("Kaʻaʻawa Valley",-500,260,-1500,230);
 // ---------- game state ----------
 const SPECIES={
-compy:{name:"Compsognathus",cost:350,appeal:6,danger:1,size:.45,color:"#c9a86a",diet:"Herbivore-ish"},
-gally:{name:"Gallimimus",cost:900,appeal:14,danger:2,size:.8,color:"#d8c28a",diet:"Herbivore"},
-trike:{name:"Triceratops",cost:2400,appeal:30,danger:5,size:1.25,color:"#8a9a7b",diet:"Herbivore"},
-stego:{name:"Stegosaurus",cost:2600,appeal:32,danger:5,size:1.2,color:"#7d8f69",diet:"Herbivore"},
-raptor:{name:"Velociraptor",cost:3200,appeal:42,danger:9,size:.75,color:"#b07a4f",diet:"Carnivore"},
-trex:{name:"T. rex",cost:9000,appeal:90,danger:16,size:1.9,color:"#8a6a4a",diet:"Carnivore"}
+mosa:{name:"Mosasaurus",cost:6400,appeal:88,danger:8,size:1.7,speed:5.5,color:"#2f4a5c",diet:"Carnivore",ai:"hunter",water:1},
+tylo:{name:"Tylosaurus",cost:6800,appeal:96,danger:9,size:1.66,speed:6.0,color:"#3f584a",diet:"Carnivore",ai:"hunter",water:1},
+compy:{name:"Compsognathus",cost:600,appeal:12,danger:1,size:0.51,speed:5.6,color:"#9acd5a",diet:"Carnivore",ai:"hunter"},
+gally:{name:"Gallimimus",cost:1200,appeal:20,danger:1,size:0.72,speed:9,color:"#b8a05a",diet:"Herbivore",ai:"herd"},
+dilo:{name:"Dilophosaurus",cost:1400,appeal:24,danger:3,size:0.85,speed:5.2,color:"#c9923a",diet:"Carnivore",ai:"hunter"},
+ptero:{name:"Pteranodon",cost:2400,appeal:36,danger:4,size:0.68,speed:12,color:"#9a6a4a",diet:"Carnivore",ai:"hunter",fly:1},
+quetzal:{name:"Quetzalcoatlus",cost:4800,appeal:64,danger:7,size:1.15,speed:10.5,color:"#8a7d6a",diet:"Carnivore",ai:"hunter",fly:1},
+dimorpho:{name:"Dimorphodon",cost:900,appeal:16,danger:2,size:0.38,speed:13,color:"#5a6852",diet:"Carnivore",ai:"hunter",fly:1},
+stego:{name:"Stegosaurus",cost:2800,appeal:32,danger:2,size:1.36,speed:4.6,color:"#6f8a4a",diet:"Herbivore",ai:"herd"},
+kentro:{name:"Kentrosaurus",cost:2200,appeal:28,danger:3,size:1.02,speed:5.2,color:"#8a5a3a",diet:"Herbivore",ai:"herd"},
+raptor:{name:"Velociraptor",cost:3000,appeal:44,danger:6,size:0.94,speed:7.2,color:"#a63a2a",diet:"Carnivore",ai:"hunter",stalk:1},
+troodon:{name:"Troodon",cost:2700,appeal:40,danger:6,size:0.77,speed:7.6,color:"#4a5240",diet:"Carnivore",ai:"hunter",stalk:1},
+trike:{name:"Triceratops",cost:3600,appeal:48,danger:5,size:1.44,speed:6.5,color:"#8d7a5a",diet:"Herbivore",ai:"herd"},
+sino:{name:"Sinoceratops",cost:3300,appeal:44,danger:4,size:1.32,speed:6.4,color:"#6a7f6a",diet:"Herbivore",ai:"herd"},
+nasuto:{name:"Nasutoceratops",cost:3100,appeal:40,danger:4,size:1.27,speed:6.2,color:"#7a5c44",diet:"Herbivore",ai:"herd"},
+carno:{name:"Carnotaurus",cost:4400,appeal:60,danger:9,size:1.19,speed:7.4,color:"#b5472f",diet:"Carnivore",ai:"hunter"},
+allo:{name:"Allosaurus",cost:5000,appeal:64,danger:10,size:1.49,speed:6.9,color:"#4d6b7a",diet:"Carnivore",ai:"hunter"},
+bary:{name:"Baryonyx",cost:4000,appeal:56,danger:8,size:1.23,speed:6.6,color:"#586650",diet:"Carnivore",ai:"hunter"},
+metria:{name:"Metriacanthosaurus",cost:3800,appeal:52,danger:7,size:1.15,speed:6.8,color:"#6a7a42",diet:"Carnivore",ai:"hunter"},
+herrera:{name:"Herrerasaurus",cost:2300,appeal:32,danger:5,size:0.89,speed:7.0,color:"#8c3b2b",diet:"Carnivore",ai:"hunter"},
+mono:{name:"Monolophosaurus",cost:2100,appeal:28,danger:4,size:0.89,speed:6.6,color:"#526e5c",diet:"Carnivore",ai:"hunter"},
+procera:{name:"Proceratosaurus",cost:1700,appeal:24,danger:3,size:0.72,speed:6.8,color:"#7a6b38",diet:"Carnivore",ai:"hunter"},
+brachio:{name:"Brachiosaurus",cost:5200,appeal:64,danger:1,size:1.87,speed:3.4,color:"#7f9a8a",diet:"Herbivore",ai:"giant"},
+dread:{name:"Dreadnoughtus",cost:6800,appeal:84,danger:1,size:2.17,speed:3.1,color:"#6d7564",diet:"Herbivore",ai:"giant"},
+niger:{name:"Nigersaurus",cost:2500,appeal:32,danger:1,size:1.06,speed:4.5,color:"#8a7d56",diet:"Herbivore",ai:"herd"},
+trex:{name:"Tyrannosaurus",cost:7000,appeal:80,danger:12,size:2.04,speed:6.2,color:"#5b7b43",diet:"Carnivore",ai:"hunter",apex:1},
+giga:{name:"Giganotosaurus",cost:8800,appeal:92,danger:14,size:2.12,speed:6.4,color:"#555c4e",diet:"Carnivore",ai:"hunter",apex:1},
+carch:{name:"Carcharodontosaurus",cost:8200,appeal:88,danger:13,size:2.04,speed:6.5,color:"#8c4632",diet:"Carnivore",ai:"hunter",apex:1},
+spino:{name:"Spinosaurus",cost:9600,appeal:96,danger:14,size:2.12,speed:6.4,color:"#3f6f78",diet:"Carnivore",ai:"hunter",apex:1},
+nano:{name:"Othnielosaurus",cost:560,appeal:12,danger:1,size:0.47,speed:9.5,color:"#7a9a6a",diet:"Herbivore",ai:"herd"},
+dryo:{name:"Dryosaurus",cost:840,appeal:16,danger:1,size:0.61,speed:9.2,color:"#8f8454",diet:"Herbivore",ai:"herd"},
+micro:{name:"Microceratus",cost:500,appeal:8,danger:0,size:0.42,speed:9,color:"#9aa06a",diet:"Herbivore",ai:"herd"},
+lystro:{name:"Lystrosaurus",cost:640,appeal:12,danger:0,size:0.47,speed:4.2,color:"#7d6b58",diet:"Herbivore",ai:"herd"},
+hypsi:{name:"Hypsilophodon",cost:700,appeal:12,danger:1,size:0.51,speed:10,color:"#b08a5a",diet:"Herbivore",ai:"herd"},
+proco:{name:"Procompsognathus",cost:900,appeal:16,danger:2,size:0.51,speed:6.2,color:"#6a8a9a",diet:"Carnivore",ai:"hunter"},
+hadro:{name:"Hadrosaurus",cost:1800,appeal:24,danger:1,size:1.06,speed:7.4,color:"#7a8a4a",diet:"Herbivore",ai:"herd"},
+maia:{name:"Maiasaura",cost:2000,appeal:28,danger:1,size:0.98,speed:6.8,color:"#5a8a7a",diet:"Herbivore",ai:"herd"},
+euo:{name:"Euoplocephalus",cost:3000,appeal:36,danger:3,size:1.1,speed:4.2,color:"#7a6a52",diet:"Herbivore",ai:"herd"},
+ankylo:{name:"Ankylosaurus",cost:3500,appeal:44,danger:4,size:1.27,speed:4.0,color:"#6b604d",diet:"Herbivore",ai:"herd"},
+styraco:{name:"Styracosaurus",cost:4000,appeal:52,danger:6,size:1.36,speed:6.6,color:"#9a6a3a",diet:"Herbivore",ai:"herd"},
+apato:{name:"Apatosaurus",cost:4800,appeal:56,danger:1,size:1.7,speed:3.6,color:"#8f8a6a",diet:"Herbivore",ai:"giant"},
+scorp:{name:"Scorpios Rex",cost:11200,appeal:108,danger:16,size:1.19,speed:8.6,color:"#2b2927",diet:"Carnivore",ai:"hunter",stalk:1},
+indora:{name:"Indoraptor",cost:13000,appeal:120,danger:17,size:1.27,speed:9.2,color:"#1d1d22",diet:"Carnivore",ai:"hunter",stalk:1},
+spinoc:{name:"Spinoceratops",cost:10400,appeal:104,danger:11,size:1.57,speed:6.4,color:"#3d7d74",diet:"Carnivore",ai:"hunter"},
+distor:{name:"Distortus Rex",cost:16000,appeal:136,danger:20,size:2.55,speed:6.8,color:"#7d8540",diet:"Carnivore",ai:"hunter",apex:1},
+mutodon:{name:"Mutodon",cost:12000,appeal:116,danger:16,size:1.06,speed:12.5,color:"#4d4a3e",diet:"Carnivore",ai:"hunter",fly:1},
+indom:{name:"Indominus Rex",cost:18000,appeal:152,danger:22,size:2.38,speed:7.4,color:"#e0dccf",diet:"Carnivore",ai:"hunter",apex:1}
 };
 const TOOLS=[
 {id:"look",l:"👀 Look"},{id:"pen",l:"🚧 Enclosure"},{id:"hatch",l:"🥚 Hatch"},
 {id:"view",l:"🔭 Viewing"},{id:"power",l:"⚡ Power"},{id:"food",l:"🍖 Food"},
-{id:"contracts",l:"📋 Contracts"},{id:"drone",l:"🚁 Drone"},{id:"truck",l:"🛻 Truck"},{id:"save",l:"💾 Save"}
+{id:"ranger",l:"🛟 Ranger"},{id:"research",l:"🧬 Research"},{id:"contracts",l:"📋 Contracts"},{id:"drone",l:"🚁 Drone"},{id:"truck",l:"🛻 Truck"},{id:"fps",l:"🚶 FPS Roam"},{id:"save",l:"💾 Save"}
 ];
-let G={cash:25000,rating:50,day:1,guests:0,pens:[],buildings:[],contracts:[],done:0,speed:1};
+let G={cash:25000,rating:50,day:1,guests:0,pens:[],buildings:[],contracts:[],done:0,speed:1,eggs:[],research:0};
 let tool="look",species="gally",selectedPen=null,preset="medium";const PRESETS={small:{name:"Small",r:140,cost:4500},medium:{name:"Medium",r:220,cost:8000},large:{name:"Large",r:320,cost:14000}};
 const dinos=[],penGroups=new Map(),bGroups=new Map();
 let uid=1;
@@ -194,10 +235,18 @@ const jaw=new THREE.Mesh(new THREE.BoxGeometry(8,1.6,3.4),dark);jaw.position.set
 const tail=new THREE.Mesh(new THREE.ConeGeometry(3.4,22,6),mat);tail.rotation.z=1.25;tail.position.set(-19,12,0);g.add(tail);
 const legs=[];
 [[-8,-4.5],[-8,4.5],[8,-4.5],[8,4.5]].forEach(p=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.3,11,5),mat);l.position.set(p[0],5.5,p[1]);g.add(l);legs.push(l)});
-if(sp==="trike"){const frill=new THREE.Mesh(new THREE.CylinderGeometry(8,8,1.2,10),dark);frill.rotation.z=Math.PI/2;frill.position.set(15,20,0);g.add(frill);
+if(["trike","sino","nasuto","styraco","spinoc"].includes(sp)){const frill=new THREE.Mesh(new THREE.CylinderGeometry(8,8,1.2,10),dark);frill.rotation.z=Math.PI/2;frill.position.set(15,20,0);g.add(frill);
 [[-3],[3]].forEach(o=>{const horn=new THREE.Mesh(new THREE.ConeGeometry(1.1,7,5),new THREE.MeshLambertMaterial({color:"#f2ead8"}));horn.rotation.z=-1.2;horn.position.set(23,22,o[0]);g.add(horn)});}
-if(sp==="stego"){for(let i=0;i<6;i++){const pl=new THREE.Mesh(new THREE.ConeGeometry(3.6,8,4),dark);pl.position.set(-11+i*4.4,19+Math.sin(i)*1.5,0);pl.scale.z=.35;g.add(pl)}}
+if(["stego","kentro"].includes(sp)){for(let i=0;i<6;i++){const pl=new THREE.Mesh(new THREE.ConeGeometry(3.6,8,4),dark);pl.position.set(-11+i*4.4,19+Math.sin(i)*1.5,0);pl.scale.z=.35;g.add(pl)}}
 if(sp==="trex"||sp==="raptor"){legs[2].scale.set(.55,.55,.55);legs[3].scale.set(.55,.55,.55);body.rotation.z=.18}
+if(s.fly){legs.forEach(l=>l.visible=false);[-1,1].forEach(sd=>{const w=new THREE.Mesh(new THREE.ConeGeometry(4,30,3),mat);w.scale.z=.18;w.rotation.z=sd*1.35;w.position.set(0,17,sd*16);g.add(w)});const bk=new THREE.Mesh(new THREE.ConeGeometry(1.6,13,5),dark);bk.rotation.z=-1.5;bk.position.set(27,20,0);g.add(bk)}
+if(s.water){legs.forEach(l=>l.visible=false);body.scale.set(2.3,.8,.75);[-1,1].forEach(sd=>{const f=new THREE.Mesh(new THREE.ConeGeometry(3,13,3),mat);f.scale.y=.3;f.rotation.x=sd*1.2;f.position.set(4,7,sd*11);g.add(f)});tail.rotation.z=0;tail.scale.z=.25}
+if(["spino","spinoc"].includes(sp)){const sail=new THREE.Mesh(new THREE.CylinderGeometry(11,11,1.4,12,1,false,0,Math.PI),dark);sail.rotation.z=Math.PI/2;sail.position.set(-2,17,0);g.add(sail)}
+if(["ankylo","euo","kentro"].includes(sp)){for(let i=0;i<7;i++){const a=new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,0),dark);a.position.set(-11+i*3.6,18,(i%2?3.4:-3.4));g.add(a)}const club=new THREE.Mesh(new THREE.IcosahedronGeometry(4.6,0),dark);club.position.set(-30,13,0);g.add(club)}
+if(["brachio","dread","apato"].includes(sp)){neck.scale.set(1,2.6,1);neck.position.set(19,30,0);head.position.set(30,44,0);jaw.position.set(32,41.5,0)}
+if(["dilo","allo","mono","hadro","maia"].includes(sp)){const cr=new THREE.Mesh(new THREE.ConeGeometry(3.4,8,4),dark);cr.scale.z=.3;cr.position.set(18,26,0);g.add(cr)}
+if(["carno","styraco","sino","nasuto","micro"].includes(sp)){[-3,3].forEach(o=>{const h=new THREE.Mesh(new THREE.ConeGeometry(1,7,5),new THREE.MeshLambertMaterial({color:"#f2ead8"}));h.rotation.x=o>0?.9:-.9;h.position.set(21,24,o);g.add(h)})}
+if(s.danger>=9&&!s.water){legs[2].scale.set(.55,.55,.55);legs[3].scale.set(.55,.55,.55)}
 g.scale.setScalar(s.size);g.userData.legs=legs;return g;
 }
 function polyArea(pts){let a=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a/2)}
@@ -295,16 +344,16 @@ if(inside>=cap)return toast(pen.name+" is full ("+cap+"). Build a larger enclosu
 if(s.danger>=9&&pen.level<2&&(pen.area||0)<85000)return toast(s.name+" needs a Large enclosure or Lv2 fence.");
 if(G.cash<s.cost)return toast("Need "+fmt$(s.cost)+".");
 G.cash-=s.cost;selectedPen=pen;
-addDino(species,pen,pen.x+(Math.random()-.5)*pen.r,pen.z+(Math.random()-.5)*pen.r);
+addDino(species,pen,s.water?650+(Math.random()-.5)*260:pen.x+(Math.random()-.5)*pen.r,s.water?1280+(Math.random()-.5)*260:pen.z+(Math.random()-.5)*pen.r);
 toast("\u{1F95A} "+s.name+" hatched in "+pen.name+".");
 refreshUI();save(true);return;
 }
-if(["view","power","food"].includes(tool)){
+if(["view","power","food","ranger","research"].includes(tool)){
 const err=validSpot(x,z);if(err)return toast(err);
-const cost=tool==="view"?1800:tool==="power"?2200:1600;
+const cost={view:1800,power:2200,food:1600,ranger:2400,research:3000}[tool];
 if(G.cash<cost)return toast("Need "+fmt$(cost)+".");
 G.cash-=cost;addBuilding(tool,x,z);
-toast(tool==="view"?"Viewing deck built 🔭":tool==="power"?"Power station online ⚡":"Food depot stocked 🍖");
+toast(tool==="view"?"Viewing deck built 🔭":tool==="power"?"Power station online ⚡":tool==="food"?"Food depot stocked 🍖":tool==="ranger"?"Ranger station staffed 🛟 recaptures cheaper, fences watched":"Research lab online 🧬 apex & hybrids unlocking");if(tool==="research")G.research=(G.research||0)+1;
 refreshUI();save(true);return;
 }
 if(tool==="look"){
@@ -323,11 +372,20 @@ scene.remove(penGroups.get(pen.id));const g=fenceGroup(pen);penGroups.set(pen.id
 $("fixFence").onclick=()=>{if(G.cash<600)return toast("Need $600");G.cash-=600;pen.integrity=100;showPen(pen);refreshUI();save(true)};
 }
 function hidePanel(){$("panel").style.display="none"}
+function locked(id){const s=SPECIES[id];const hybrid=["scorp","indora","spinoc","distor","mutodon","indom"].includes(id);
+if(hybrid&&!(G.research>0))return "🧬 "+s.name+" is a hybrid — build a Research lab first.";
+if(s.apex&&G.done<1&&!(G.research>0))return "🧬 "+s.name+" needs an Apex Permit: complete a contract or build Research.";
+return null}
 const CONTRACT_POOL=[
 {title:"Valley Showcase",party:"Tourism Board",desc:"Reach 60 appeal with dinosaurs on display.",check:()=>appeal()>=60,prog:()=>appeal()+"/60 appeal",reward:6000,rep:6},
 {title:"Safe Hands",party:"Insurance Co.",desc:"Own 2 paddocks with integrity above 85%.",check:()=>G.pens.filter(p=>p.integrity>85).length>=2,prog:()=>G.pens.filter(p=>p.integrity>85).length+"/2 safe paddocks",reward:4500,rep:5},
 {title:"Guest Ready",party:"Cruise Line",desc:"Build 2 viewing decks.",check:()=>viewing()>=2,prog:()=>viewing()+"/2 decks",reward:4000,rep:4},
 {title:"Big Draw",party:"Film Studio",desc:"House a Triceratops or Stegosaurus.",check:()=>dinos.some(d=>["trike","stego"].includes(d.sp)),prog:()=>dinos.some(d=>["trike","stego"].includes(d.sp))?"done":"not yet",reward:7000,rep:7},
+{title:"Herd Health",party:"Vet School",desc:"House 6 herbivores.",check:()=>dinos.filter(d=>SPECIES[d.sp].diet==="Herbivore").length>=6,prog:()=>dinos.filter(d=>SPECIES[d.sp].diet==="Herbivore").length+"/6 herbivores",reward:8000,rep:6},
+{title:"Sky & Sea",party:"Documentary Crew",desc:"House a flyer and a marine species.",check:()=>dinos.some(d=>SPECIES[d.sp].fly)&&dinos.some(d=>SPECIES[d.sp].water),prog:()=>dinos.filter(d=>SPECIES[d.sp].fly||SPECIES[d.sp].water).length+" flyer/marine housed",reward:12000,rep:8},
+{title:"Research Grant",party:"University",desc:"Build a Research lab.",check:()=>G.buildings.some(b=>b.type==="research"),prog:()=>G.buildings.some(b=>b.type==="research")?"lab online":"no lab",reward:9000,rep:6},
+{title:"Ranger Ready",party:"County Rescue",desc:"Build a Ranger station.",check:()=>G.buildings.some(b=>b.type==="ranger"),prog:()=>G.buildings.some(b=>b.type==="ranger")?"staffed":"no station",reward:6000,rep:5},
+{title:"Full Valley",party:"Tourism Board",desc:"Reach 400 appeal.",check:()=>appeal()>=400,prog:()=>appeal()+"/400 appeal",reward:20000,rep:10},
 {title:"Apex Permit",party:"State Parks",desc:"House a T. rex without an escape.",check:()=>dinos.some(d=>d.sp==="trex"&&!d.escaped),prog:()=>dinos.some(d=>d.sp==="trex")?"housed":"no T. rex",reward:15000,rep:10}
 ];
 function showContracts(){
@@ -357,13 +415,13 @@ $("top").innerHTML=
 "<span class='chip'>⭐ <b>"+Math.round(G.rating)+"</b></span>"+
 "<span class='chip'>📅 Day <b>"+G.day+"</b></span>"+
 "<span class='chip'>👥 <b>"+G.guests+"</b></span>"+
-"<span class='chip'>🦕 <b>"+dinos.length+"</b></span>"+
+"<span class='chip'>🦕 <b>"+dinos.length+"</b></span>"+"<span class='chip'>🥚 <b>"+(G.eggs?G.eggs.length:0)+"/9</b></span>"+
 "<span class='chip'>⚡ <b>"+Math.round(powerUse())+"/"+powerCap()+"</b></span>"+
 "<span class='chip'>🍖 <b>"+Math.round(foodUse())+"/"+foodCap()+"</b></span>";
 const t=$("tools");t.innerHTML="";
 TOOLS.forEach(o=>{const b=document.createElement("button");b.textContent=o.l;b.className=tool===o.id?"on":"";
 b.onclick=()=>{if(o.id==="contracts"){showContracts();return}if(o.id==="save"){save();return}
-tool=o.id;mode=(o.id==="drone"||o.id==="truck")?o.id:"god";refreshUI()};t.appendChild(b)});
+tool=o.id;mode=(o.id==="drone"||o.id==="truck"||o.id==="fps")?o.id:"god";if(o.id==="fps")enterFPS();refreshUI()};t.appendChild(b)});
 const sp=document.createElement("button");sp.textContent=G.speed===1?"⏩ Speed":"⏸ Normal";
 sp.onclick=()=>{G.speed=G.speed===1?4:1;refreshUI()};t.appendChild(sp);
 const rs=document.createElement("button");rs.textContent="↺ Reset";
@@ -373,11 +431,14 @@ if(tool==="pen"){
 Object.entries(PRESETS).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name+" "+fmt$(p.cost);b.className=preset===id?"on":"";b.onclick=()=>{preset=id;refreshUI()};sub.appendChild(b)});
 hint("Pick a preset enclosure size, then tap the valley floor to place it. Parkbreach-style — no fence drawing.");
 }
-else if(tool==="hatch"){Object.entries(SPECIES).forEach(([id,s])=>{const b=document.createElement("button");b.textContent=s.name+" "+fmt$(s.cost);b.className=species===id?"on":"";b.onclick=()=>{species=id;refreshUI()};sub.appendChild(b)});
-hint("Pick a species, then tap inside a paddock to hatch it there.");}
+else if(tool==="hatch"){sub.style.maxHeight="34vh";sub.style.overflowY="auto";Object.entries(SPECIES).forEach(([id,s])=>{const lock=locked(id);const b=document.createElement("button");b.textContent=(lock?"🔒 ":"")+s.name+" "+fmt$(s.cost)+(s.fly?" 🪽":s.water?" 🌊":"");b.className=species===id?"on":"";b.title=lock||s.diet;b.onclick=()=>{if(lock)return toast(lock);species=id;refreshUI()};sub.appendChild(b)});
+hint("46 Parkbreach species. Pick one, tap inside a paddock. Flyers circle their pen, marine species swim Mōliʻi Pond. 🔒 = needs Research lab / contracts.");}
 else if(tool==="view")hint("Tap near a paddock to build a viewing deck ($1,800). Decks multiply guest income.");
 else if(tool==="power")hint("Tap to build a power station ($2,200, +60⚡). Fences need power.");
 else if(tool==="food")hint("Tap to build a food depot ($1,600, +45🍖). Hungry dinosaurs test fences.");
+else if(tool==="ranger")hint("Ranger station ($2,400): cheaper recapture, slower fence decay.");
+else if(tool==="research")hint("Research lab ($3,000): unlocks apex/hybrid species in Hatch.");
+else if(tool==="fps")hint("FPS Roam: WASD/arrows + drag look, Shift sprint. During a breach, tranq the escapee!");
 else if(tool==="drone")hint("Drone: drag to look, Gas/Brake fly, ▲▼ altitude. Tap Look to build again.");
 else if(tool==="truck")hint("Truck: Gas/Brake + ◀ ▶ steer. Tap Look to build again.");
 else hint("Drag to orbit · pinch/scroll to zoom · two-finger drag or WASD to pan. Place a preset Enclosure to start.");
@@ -414,7 +475,28 @@ pointers.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy)
 if(pointers.size===2){const p=[...pointers.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
 if(pinchD)dist=clamp(dist*pinchD/Math.max(d,1),220,5200);pinchD=d;
 target.x-=dx*dist/900;target.z-=dy*dist/900;return}
-else if(mode==="drone"){drone.yaw-=dx*.005;drone.pitch=clamp(drone.pitch-dy*.004,-1.1,.6)}
+else if(mode==="fps"){
+const sprint=keys.shift?2.1:1,spd=95*sprint;
+let mx=0,mz=0;
+if(keys.w||keys.arrowup||keys.gas)mz+=1;if(keys.s||keys.arrowdown||keys.brake)mz-=1;
+if(keys.a||keys.arrowleft||keys.left)mx-=1;if(keys.d||keys.arrowright||keys.right)mx+=1;
+const fx=Math.sin(fps.yaw),fz=Math.cos(fps.yaw),rx=Math.cos(fps.yaw),rz=-Math.sin(fps.yaw);
+const nx=fps.x+(fx*mz+rx*mx)*spd*dt,nz=fps.z+(fz*mz+rz*mx)*spd*dt;
+if(inBnd(nx,nz)&&height(nx,nz)>1){fps.x=nx;fps.z=nz}
+const ey=Math.max(height(fps.x,fps.z),2)+17;
+cam.position.set(fps.x,ey,fps.z);
+cam.lookAt(fps.x+fx*100,ey+Math.tan(fps.pitch)*100,fps.z+fz*100);
+target.set(fps.x,ey,fps.z);
+$("rose").style.transform="rotate("+(-fps.yaw*180/Math.PI)+"deg)";
+// escapee charges: knockback + hp
+dinos.filter(d=>d.escaped&&SPECIES[d.sp].diet==="Carnivore").forEach(d=>{
+if(Math.hypot(d.x-fps.x,d.z-fps.z)<55&&performance.now()-(d.hitT||0)>1600){d.hitT=performance.now();fps.hp-=18;
+fps.x-=Math.sin(d.heading)*90;fps.z-=Math.cos(d.heading)*90;
+toast(fps.hp>0?"💥 "+SPECIES[d.sp].name+" charged you! HP "+Math.max(fps.hp,0):"🚑 You blacked out — rangers dragged you clear.");
+if(fps.hp<=0){fps.hp=100;tool="look";mode="god";cross.style.display="none";fpsHud.style.display="none";refreshUI()}}});
+const hpEl=document.getElementById("fpsHp");if(hpEl)hpEl.textContent="❤️ "+Math.max(fps.hp,0)+(dinos.some(d=>d.escaped)?" · 🚨 ESCAPE PHASE":"");
+}else if(mode==="drone"){drone.yaw-=dx*.005;drone.pitch=clamp(drone.pitch-dy*.004,-1.1,.6)}
+else if(mode==="fps"){fps.yaw-=dx*.005;fps.pitch=clamp(fps.pitch-dy*.004,-1,.9)}
 else{yaw-=dx*.005;pitch=clamp(pitch+dy*.004,.14,1.35)}
 });
 ren.domElement.addEventListener("pointerup",e=>{
@@ -452,7 +534,7 @@ if(powerUse()>powerCap()){G.rating=clamp(G.rating-3,0,100);toast("⚡ Power shor
 if(foodUse()>foodCap()){G.rating=clamp(G.rating-3,0,100);toast("🍖 Food shortfall — dinosaurs restless!")}
 G.pens.forEach(p=>{
 const danger=dinos.filter(d=>d.pen===p.id&&!d.escaped).reduce((s,d)=>s+SPECIES[d.sp].danger,0);
-p.integrity=clamp(p.integrity-danger*.35/(p.level*1.8)+(powerUse()<=powerCap()?1.2:-2),0,100);
+p.integrity=clamp(p.integrity-danger*.35/(p.level*1.8)*(G.buildings.some(b=>b.type==="ranger")?.55:1)+(powerUse()<=powerCap()?1.2:-2),0,100);
 if(danger>0&&p.integrity<38&&Math.random()<.45)breach(p);
 });
 if(Math.random()<.16){stormT=18;toast("🌧 Trade-wind storm rolling over the pali — fences under strain!")}
@@ -472,8 +554,8 @@ const _placeAt=placeAt;
 placeAt=function(x,z){
 if(tool==="look"){
 const d=dinos.find(d=>d.escaped&&Math.hypot(d.x-x,d.z-z)<170);
-if(d){if(G.cash<1200)return toast("Need $1,200 for the recapture team.");
-G.cash-=1200;const pen=penById(d.pen);d.escaped=false;
+if(d){const rc=G.buildings.some(b=>b.type==="ranger")?500:1200;if(G.cash<rc)return toast("Need "+fmt$(rc)+" for the recapture team.");
+G.cash-=rc;const pen=penById(d.pen);d.escaped=false;
 if(pen){d.x=pen.x;d.z=pen.z;pen.integrity=Math.max(pen.integrity,55)}
 G.rating=clamp(G.rating+3,0,100);toast(SPECIES[d.sp].name+" recaptured ✅");refreshUI();save(true);return}
 }
@@ -481,23 +563,100 @@ _placeAt(x,z);
 };
 function stepDinos(dt){
 dinos.forEach(d=>{
-d.t-=dt;
-const pen=penById(d.pen);
-if(d.t<=0){d.t=2+Math.random()*4;d.heading=Math.random()*Math.PI*2}
-let sp=SPECIES[d.sp].size*7*(d.escaped?2.1:1);
+const S=SPECIES[d.sp],pen=penById(d.pen);d.t-=dt;
+// graze / sleep cycles for herbivores, stalk pauses for pack hunters
+if(d.t<=0){d.t=2+Math.random()*4;d.heading=Math.random()*Math.PI*2;
+d.state=S.ai==="herd"&&Math.random()<.35?"graze":(S.stalk&&Math.random()<.3?"stalk":(Math.random()<.12?"sleep":"walk"))}
+// herd cohesion / pack follow
+if((S.ai==="herd"||S.stalk)&&!d.escaped){const mates=dinos.filter(o=>o!==d&&o.pen===d.pen&&!o.escaped);
+if(mates.length){const cx=mates.reduce((a,o)=>a+o.x,0)/mates.length,cz=mates.reduce((a,o)=>a+o.z,0)/mates.length;
+if(Math.hypot(cx-d.x,cz-d.z)>150)d.heading=Math.atan2(cx-d.x,cz-d.z)}}
+// escaped hunters stalk the FPS player
+if(d.escaped&&mode==="fps"&&S.diet==="Carnivore")d.heading=Math.atan2(fps.x-d.x,fps.z-d.z);
+let sp=S.speed*6*(d.escaped?2.0:1)*(d.state==="graze"?.15:d.state==="sleep"?0:d.state==="stalk"?.45:1);
+if(S.fly)sp=S.speed*11;
 let nx2=d.x+Math.sin(d.heading)*sp*dt,nz2=d.z+Math.cos(d.heading)*sp*dt;
-if(!d.escaped&&pen){
-if(!penContains(pen,nx2,nz2)){d.heading=Math.atan2(pen.x-d.x,pen.z-d.z)+(Math.random()-.5);nx2=d.x;nz2=d.z}
-}else if(!inBnd(nx2,nz2)){d.heading+=Math.PI;nz2=d.z;nx2=d.x}
+if(S.water&&!d.escaped){if(Math.hypot(nx2-650,nz2-1280)>330){d.heading=Math.atan2(650-d.x,1280-d.z);nx2=d.x;nz2=d.z}}
+else if(!d.escaped&&pen){if(!penContains(pen,nx2,nz2)){d.heading=Math.atan2(pen.x-d.x,pen.z-d.z)+(Math.random()-.5);nx2=d.x;nz2=d.z;
+if(S.danger>=9&&Math.random()<dt*.02)pen.integrity=clamp(pen.integrity-1.5,0,100)}}
+else if(!inBnd(nx2,nz2)){d.heading+=Math.PI;nz2=d.z;nx2=d.x}
 d.x=nx2;d.z=nz2;
 const y=height(d.x,d.z);
-d.mesh.position.set(d.x,Math.max(y,2),d.z);
+d.mesh.position.set(d.x,S.water?1.5:Math.max(y,2)+(S.fly?95+Math.sin(performance.now()*.001+d.x)*14:0),d.z);
 d.mesh.rotation.y=d.heading-Math.PI/2;
-const legs=d.mesh.userData.legs,ph=performance.now()*.006*sp/7;
+if(d.state==="graze")d.mesh.rotation.z=.12;else if(d.state==="sleep")d.mesh.rotation.z=.2;else d.mesh.rotation.z=0;
+const legs=d.mesh.userData.legs,ph=performance.now()*.006*Math.max(sp,1)/7;
 legs.forEach((l,i)=>l.rotation.z=Math.sin(ph+(i%2?Math.PI:0))*.45);
-d.mesh.position.y+=Math.abs(Math.sin(ph))*1.2;
+if(!S.fly&&!S.water)d.mesh.position.y+=Math.abs(Math.sin(ph))*1.2;
 });
+checkEggs();
 }
+
+// ---------- FPS roam + escape phase + Easter eggs ----------
+let fps={x:150,z:-1500,yaw:0,pitch:0,hp:100,stam:100};
+const cross=document.createElement("div");cross.id="cross";cross.textContent="＋";
+cross.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;color:#fff;text-shadow:0 0 6px #000;display:none;z-index:30;pointer-events:none";
+document.body.appendChild(cross);
+const fpsHud=document.createElement("div");fpsHud.style.cssText="position:fixed;left:10px;bottom:96px;z-index:30;display:none;gap:6px";
+fpsHud.innerHTML="<button id='tranq'>🎯 Tranq</button><button id='fpsExit'>Exit FPS</button><span class='chip' id='fpsHp'></span>";
+document.body.appendChild(fpsHud);
+function enterFPS(){fps.x=target.x;fps.z=target.z+120;fps.hp=100;cross.style.display="block";fpsHud.style.display="flex";
+const esc=dinos.find(d=>d.escaped);
+if(esc){fps.x=esc.x+Math.sin(esc.heading)*260;fps.z=esc.z+Math.cos(esc.heading)*260;fps.yaw=Math.atan2(esc.x-fps.x,esc.z-fps.z);
+toast("🚨 ESCAPE PHASE — "+SPECIES[esc.sp].name+" is loose. Get within range and tranq it!")}
+else toast("🚶 FPS Roam — WASD/arrows move, drag look, Shift sprint. Easter eggs are hidden out there…");
+document.getElementById("tranq").onclick=tranq;
+document.getElementById("fpsExit").onclick=()=>{tool="look";mode="god";cross.style.display="none";fpsHud.style.display="none";refreshUI()};}
+function tranq(){const esc=dinos.filter(d=>d.escaped).sort((a,b)=>Math.hypot(a.x-fps.x,a.z-fps.z)-Math.hypot(b.x-fps.x,b.z-fps.z))[0];
+if(!esc)return toast("No escaped dinosaur to tranq.");
+const dist=Math.hypot(esc.x-fps.x,esc.z-fps.z);
+let da=Math.atan2(esc.x-fps.x,esc.z-fps.z)-fps.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));
+if(dist>420)return toast("Too far — get within 420m of "+SPECIES[esc.sp].name+".");
+if(Math.abs(da)>.45)return toast("Aim at it — center it in your view.");
+esc.hp=(esc.hp??3)-1;
+if(esc.hp>0)return toast("🎯 Hit! "+SPECIES[esc.sp].name+" is staggering ("+esc.hp+" more)");
+esc.escaped=false;esc.hp=3;const pen=penById(esc.pen);
+if(pen){esc.x=pen.x;esc.z=pen.z;pen.integrity=Math.max(pen.integrity,60)}
+G.rating=clamp(G.rating+5,0,100);G.cash+=800;
+toast("💤 "+SPECIES[esc.sp].name+" tranqed and returned! +$800 bonus.");refreshUI();save(true);}
+const EGGS=[
+{id:"jeep12",x:720,z:1480,txt:"JEEP #12. Nedry's Wrangler bogged in mud near the East Dock, headlights burning, winch cable snapped. He never reached the boat."},
+{id:"barbasol",x:760,z:1430,txt:"BARBASOL CAN. Dented, leaking, half-buried in mud. Not the canister you came for."},
+{id:"sign",x:560,z:1700,txt:"EAST DOCK SIGN. Knocked sideways, pointing into the jungle. Follow it and the dock moves further away."},
+{id:"tree04",x:320,z:-1580,txt:"EXPLORER #04. Crushed green-and-yellow, wedged high in a fig tree by the log. Something threw it there."},
+{id:"exp05",x:170,z:-1760,txt:"EXPLORER #05. Flipped outside the moat, glass everywhere. The tour never got going."},
+{id:"jeep18",x:440,z:-1480,txt:"JEEP #18. The gas Jeep Malcolm, Sattler and Muldoon drove out. A torn raincoat lies beside it."},
+{id:"visitor",x:1050,z:120,txt:"UNFINISHED VISITOR CENTER. Scaffolding wraps the fossil skeletons; ice cream melts on an abandoned table."},
+{id:"trike",x:-220,z:-920,txt:"TRICERATOPS FIELD. A mound of droppings, West Indian lilac berries, and vet Jeep #10 left behind."},
+{id:"shed",x:-620,z:-1920,txt:"MAINTENANCE SHED. Door ajar by the breaker box. Raptor tracks lead toward the pen. Nobody is home."}];
+function eggMesh(e){const g=new THREE.Group(),y=Math.max(height(e.x,e.z),2);
+const jeep=(col)=>{const j=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(26,9,13),new THREE.MeshLambertMaterial({color:col}));b.position.y=7;j.add(b);
+const cab=new THREE.Mesh(new THREE.BoxGeometry(13,8,12),new THREE.MeshLambertMaterial({color:"#222"}));cab.position.set(-2,15,0);j.add(cab);
+[[-9,-7],[-9,7],[9,-7],[9,7]].forEach(p=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(4,4,3,8),new THREE.MeshLambertMaterial({color:"#161616"}));w.rotation.x=Math.PI/2;w.position.set(p[0],4,p[1]);j.add(w)});return j};
+if(e.id==="jeep12"||e.id==="jeep18"||e.id==="trike")g.add(jeep(e.id==="trike"?"#7a7f55":"#6b6f4a"));
+else if(e.id==="exp05"){const j=jeep("#2f6b3a");j.rotation.z=Math.PI;j.position.y=13;g.add(j)}
+else if(e.id==="tree04"){const tr=new THREE.Mesh(new THREE.CylinderGeometry(4,6,70,6),new THREE.MeshLambertMaterial({color:"#4a3626"}));tr.position.y=35;g.add(tr);
+const can=new THREE.Mesh(new THREE.IcosahedronGeometry(30,0),new THREE.MeshLambertMaterial({color:"#2c5a2a"}));can.position.y=82;g.add(can);
+const j=jeep("#2f6b3a");j.position.set(10,58,0);j.rotation.set(.4,.7,.4);g.add(j)}
+else if(e.id==="barbasol"){const can=new THREE.Mesh(new THREE.CylinderGeometry(2,2,7,10),new THREE.MeshLambertMaterial({color:"#f4f4f4"}));can.rotation.z=1.1;can.position.y=3;g.add(can);
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,2,10),new THREE.MeshLambertMaterial({color:"#2a5ad0"}));cap.rotation.z=1.1;cap.position.set(3,5,0);g.add(cap)}
+else if(e.id==="sign"){const post=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,30,6),new THREE.MeshLambertMaterial({color:"#5a4026"}));post.position.y=15;g.add(post);
+const bd=label("EAST DOCK →",0,34,0,150);g.add(bd);bd.position.set(0,34,0);g.rotation.z=.16}
+else if(e.id==="visitor"){[-30,30].forEach(x=>[-20,20].forEach(z=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,55,5),new THREE.MeshLambertMaterial({color:"#8a8a8a"}));p.position.set(x,27,z);g.add(p)}));
+const roof=new THREE.Mesh(new THREE.ConeGeometry(48,20,4),new THREE.MeshLambertMaterial({color:"#7a5a30"}));roof.rotation.y=Math.PI/4;roof.position.y=64;g.add(roof);
+const skel=makeDino("trex");skel.traverse(o=>{if(o.material)o.material=new THREE.MeshLambertMaterial({color:"#e8dcc0"})});skel.position.y=6;g.add(skel)}
+else{const shed=new THREE.Mesh(new THREE.BoxGeometry(34,22,26),new THREE.MeshLambertMaterial({color:"#5a6258"}));shed.position.y=11;g.add(shed);
+const door=new THREE.Mesh(new THREE.BoxGeometry(10,17,1.5),new THREE.MeshLambertMaterial({color:"#333"}));door.position.set(6,9,14);door.rotation.y=.7;g.add(door)}
+g.position.set(e.x,y,e.z);g.rotation.y=e.x*.01;scene.add(g);return g}
+EGGS.forEach(eggMesh);
+let eggT=0;
+function checkEggs(){const now=performance.now();if(now-eggT<700)return;eggT=now;
+const px=mode==="fps"?fps.x:mode==="truck"?truck.x:mode==="drone"?drone.x:target.x;
+const pz=mode==="fps"?fps.z:mode==="truck"?truck.z:mode==="drone"?drone.z:target.z;
+G.eggs=G.eggs||[];
+EGGS.forEach(e=>{if(!G.eggs.includes(e.id)&&Math.hypot(e.x-px,e.z-pz)<190){G.eggs.push(e.id);
+G.cash+=500;toast("🥚 EASTER EGG "+G.eggs.length+"/9 — "+e.txt+" (+$500)");refreshUI();save(true)}})}
+
 // restore saved park, otherwise start empty in the north valley
 const savedDinos=load();
 if(G.pens.length){
@@ -509,6 +668,7 @@ toast("Saved park restored 🦖");
 hint("Empty north valley. Place a preset enclosure to start your park, then hatch dinosaurs and accept a contract.");
 }
 refreshUI();drawMap();
+if(location.search.includes("fps")){tool="fps";mode="fps";enterFPS();refreshUI()}
 $("msg").style.display="none";
 let last=performance.now(),mapT=0;
 function loop(now){
