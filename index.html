@@ -1266,7 +1266,7 @@ function makeDino(k,s){
    tail/head sway, wing-flap bend, swim undulation, roar pitch). Fallback = procedural model. */
 const LIBBASE='assets/models/'; /* pulled from sabertoothlyon/rigged-models (CC0 Grab3D), vendored same-origin */
 const LIBMAP={
- trex:{slug:'mint-tyrannosaurus',len:10.5,rig:1},
+ trex:{slug:'realistic-t-rex',len:10.5,rig:1},
  raptor:{slug:'mint-velociraptor',len:4.6,rig:1},
  trike:{slug:'mint-triceratops',len:7.2,rig:1},
  stego:{slug:'mint-stegosaurus',len:8.0,rig:1},
@@ -1275,13 +1275,8 @@ const LIBMAP={
  allo:{slug:'mint-allosaurus',len:8.5,rig:1},
  ankylo:{slug:'mint-ankylosaurus',len:6.5,rig:1},
  parasaur:{slug:'mint-parasaurolophus',len:7.5,rig:1},
- ptero:{slug:'pterodactyl',len:3.4,fly:1},
- mosa:{slug:'plesiosaur',len:7.0,swim:1,tint:0x9fb4c4},
- tylo:{slug:'plesiosaur',len:6.8,swim:1,tint:0xa8c0a0},
- elasmo:{slug:'plesiosaur',len:7.4,swim:1,tint:0x8fb8b0},
- plesio:{slug:'plesiosaur',len:6.2,swim:1},
- styxo:{slug:'plesiosaur',len:7.0,swim:1,tint:0xa0b89a},
- attenbo:{slug:'plesiosaur',len:5.6,swim:1,tint:0xb0c0cc}
+ ptero:{slug:'pterodactyl',len:3.4,rig:1,fly:1},
+ plesio:{slug:'plesiosaur',len:6.2,rig:1,swim:1}
 };
 const LIBCACHE={};
 function libLoad(slug){
@@ -1347,8 +1342,8 @@ function libAttach(g,k,z){
    lib:{holder,uni,cfg,z,ph:Math.random()*6.28}};
   if(cfg.rig&&gltf.animations&&gltf.animations.length){
    const L=g.rig.lib;L.mixer=new THREE.AnimationMixer(model);L.actions={};L.clip='';
-   for(const c of gltf.animations)L.actions[c.name]=L.mixer.clipAction(c);
-   if(L.actions.Roar){L.actions.Roar.setLoop(THREE.LoopOnce);L.actions.Roar.clampWhenFinished=true}
+   for(const c of gltf.animations)L.actions[c.name.toLowerCase()]=L.mixer.clipAction(c);
+   for(const rn of['roar','squawk'])if(L.actions[rn]){L.actions[rn].setLoop(THREE.LoopOnce);L.actions[rn].clampWhenFinished=true}
   }
  }).catch(()=>{/* keep procedural placeholder */});
  return g;
@@ -1358,16 +1353,21 @@ function libAttach(g,k,z){
 function libAnim(r,dt,mode,spd,jaw){
  const L=r&&r.lib;if(!L)return;
  if(L.mixer){
-  let want='Idle',ts=1;
-  if((jaw||0)>.55&&L.actions.Roar){want='Roar';ts=1}
-  else if(mode==='move'){const v=spd||0;want=v>5&&L.actions.Run?'Run':(v>.4&&L.actions.Walk?'Walk':'Idle');ts=Math.max(.55,Math.min(1.9,v/4.5))}
+  let want='idle',ts=1;
+  if((jaw||0)>.55&&(L.actions.roar||L.actions.squawk)){want=L.actions.roar?'roar':'squawk';ts=1}
+  else if(mode==='fly'&&L.actions.fly){want='fly';ts=1}
+  else if(mode==='swim'&&L.actions.swim){want=(spd||0)>3&&L.actions['swim-fast']?'swim-fast':'swim';ts=Math.max(.7,Math.min(1.6,(spd||2)/3))}
+  else if(mode==='move'){const v=spd||0;want=v>5&&L.actions.run?'run':(v>.4&&L.actions.walk?'walk':'idle');ts=Math.max(.55,Math.min(1.9,v/4.5))}
   if(want!==L.clip){
    const prev=L.actions[L.clip],next=L.actions[want];
    if(next){next.reset().fadeIn(.22).play();if(prev&&prev!==next)prev.fadeOut(.22);L.clip=want}
   }
   const act=L.actions[L.clip];if(act)act.timeScale=ts;
   L.mixer.update(dt);
-  L.holder.position.y=0;L.holder.rotation.set(0,0,0);L.holder.scale.set(1,1,1);
+  L.ph+=dt*2;
+  L.holder.position.y=L.cfg.swim?-L.cfg.len*.07+Math.sin(L.ph*.6)*.07+(jaw||0)*.5:0;
+  L.holder.rotation.set(L.cfg.fly&&mode==='fly'?.35:0,0,L.cfg.swim?Math.sin(L.ph)*.05:0);
+  L.holder.scale.set(1,1,1);
   return;
  }
  const h=L.holder,u=L.uni,z=L.z;
@@ -1397,7 +1397,7 @@ function libAnim(r,dt,mode,spd,jaw){
 const _makeDino0=makeDino;
 makeDino=function(k,s){const g=_makeDino0(k,s);if(LIBMAP[k])libAttach(g,k,s||SP[k].sz);return g};
 const _makeMosa0=makeMosa;
-makeMosa=function(k){const g=_makeMosa0(k);const kk=k||'mosa';if(LIBMAP[kk])libAttach(g,kk,SP[kk]?SP[kk].sz:2);return g};
+makeMosa=function(k){const g=_makeMosa0(k);const kk=k||'plesio';if(LIBMAP[kk])libAttach(g,kk,SP[kk]?SP[kk].sz:2);return g};
 
 
 /* ---------- state, world, builder ---------- */
@@ -1408,7 +1408,7 @@ function stats(){
  const o={ex:0,th:0,gens:0,guards:0,roads:0,elec:0,pens:[],shops:0,cafes:0,hotels:0,labs:0,amphs:0,rests:0,powers:0,maint:0,rhq:0,coastN:0,eggs:0,eggInc:0},vis=[],fh=[],fm=[],fv=[],cp=[];
  for(const c of S.grid.values()){
   if(c.type==='pen'){const sp=SP[c.sp],x=c.extra||0;o.ex+=sp.ex+Math.ceil(sp.ex/3)*x;o.th+=sp.th+Math.ceil(sp.th/2)*x;o.pens.push(c);if(c.fence===2)o.elec++}
-  else if(c.type==='water'&&c.mosa){const msp=SP[c.mosa===true?'mosa':c.mosa];o.ex+=msp.ex;o.th+=msp.th;o.mosas=(o.mosas||0)+1}
+  else if(c.type==='water'&&c.mosa){const msp=SP[c.mosa===true?'plesio':c.mosa];o.ex+=msp.ex;o.th+=msp.th;o.mosas=(o.mosas||0)+1}
   else if(c.type==='gen')o.gens++;else if(c.type==='guard')o.guards++;else if(c.type==='road')o.roads++;
   else if(c.type==='shop'){o.shops++;vis.push(c)}else if(c.type==='cafe'){o.cafes++;vis.push(c)}else if(c.type==='hotel'){o.hotels++;vis.push(c)}else if(c.type==='lab')o.labs++;else if(c.type==='feedh')fh.push(c);else if(c.type==='feedm')fm.push(c);else if(c.type==='view'){fv.push(c);vis.push(c)}else if(c.type==='amph')o.amphs++;else if(c.type==='rest')o.rests++;else if(c.type==='power')o.powers++;else if(c.type==='maint')o.maint++;else if(c.type==='rangerhq')o.rhq++;else if(c.type==='coop')cp.push(c);
  }
@@ -1429,7 +1429,7 @@ function costOf(t){
  if(t==='fence')return FENCE[S.fence].cost;
  return TOOLS.find(q=>q.id===t).cost||0;
 }
-function costOfCell(c){const m=c.mosa?SP[c.mosa===true?'mosa':c.mosa].cost:0;if(c.nat)return m;return m+(c.type==='pen'?SP[c.sp].cost+FENCE[c.fence].cost*(c.w||1)*(c.d||1):TOOLS.find(q=>q.id===c.type).cost)}
+function costOfCell(c){const m=c.mosa?SP[c.mosa===true?'plesio':c.mosa].cost:0;if(c.nat)return m;return m+(c.type==='pen'?SP[c.sp].cost+FENCE[c.fence].cost*(c.w||1)*(c.d||1):TOOLS.find(q=>q.id===c.type).cost)}
 function tip(t){$('tip').textContent=t}
 function hud(){
  if(S&&S.phase==='build'&&typeof rangerSync==='function')rangerSync();
@@ -1438,7 +1438,7 @@ function hud(){
  $('sI').textContent=fmt(o.inc);
  if(S.ct&&S.phase==='build')ctCheck(o);
  if(S.tut)tutCheck(o);
- {const cnt={};let tot=0;for(const c of o.pens){const n=SP[c.sp].cnt+(c.extra||0);cnt[c.sp]=(cnt[c.sp]||0)+n;tot+=n}for(const c of S.grid.values())if(c.mosa){const mk=c.mosa===true?'mosa':c.mosa;cnt[mk]=(cnt[mk]||0)+1;tot++}$('sDv').textContent=tot;$('sDl').textContent=tot?Object.keys(SP).filter(k=>cnt[k]).map(k=>SHORT[k]+' '+cnt[k]).join(' · '):'none yet'}
+ {const cnt={};let tot=0;for(const c of o.pens){const n=SP[c.sp].cnt+(c.extra||0);cnt[c.sp]=(cnt[c.sp]||0)+n;tot+=n}for(const c of S.grid.values())if(c.mosa){const mk=c.mosa===true?'plesio':c.mosa;cnt[mk]=(cnt[mk]||0)+1;tot++}$('sDv').textContent=tot;$('sDl').textContent=tot?Object.keys(SP).filter(k=>cnt[k]).map(k=>SHORT[k]+' '+cnt[k]).join(' · '):'none yet'}
  $('sP').textContent=o.elec?(Math.min(o.cap,o.elec)+'/'+o.elec):'n/a';$('sG').textContent=o.guards+(o.rhq?' +'+o.rhq*2+'R':'');
  $('sP').style.color=o.elec&&o.pr<1?'var(--bad)':'';
  document.querySelectorAll('.tool').forEach(b=>{b.querySelector('span').textContent=fmt(costOf(b.dataset.id))+'  '+b.dataset.s;b.classList.toggle('on',b.dataset.id===S.tool)});
@@ -1633,7 +1633,7 @@ function pend(e){
 }
 cvs.addEventListener('pointerup',pend);cvs.addEventListener('pointercancel',pend);
 function fresh(){
- S={phase:'build',money:10000,day:1,dayT:0,grid:new Map(),tool:'pen:compy',fence:0,kills:0,hp:100,ammo:40,
+ S={phase:'build',money:10000,day:1,dayT:0,grid:new Map(),tool:'pen:parasaur',fence:0,kills:0,hp:100,ammo:40,
     yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,exps:[],gyros:[],bm:[],ride:null,H:24+Math.floor(Math.random()*9),rain:0,flash:0,wx:0,obj:0,cs:0x9e3779b9,bf:[],rng:null,wind:0};
  BC.tx=0;BC.tz=4;BC.rot=0;BC.rotT=0;BC.dist=TOUCH?440:400;
  rollLandmarks();buildWorld();genTerrain();buildUI();resize();lighting(false);camClamp();hud();
@@ -1829,7 +1829,7 @@ const ENDS={
  counterspy:['The Counterspy','You caught the rival saboteur before he cut the fence. His employer will have to find another way to ruin you.'],
  rival:['The Rival','A competitor cut the fence in the storm and the island did the rest. Somebody got a very good deal on your lawsuit.'],
  stomp:['The Stomp','The cup rippled, the glass cracked and the Explorer folded under a foot the size of a car door.'],
- lagoon:['The Lagoon','The lake looked calm. It was not. Anything standing near that shore belongs to the Mosasaurus.'],
+ lagoon:['The Lagoon','The lake looked calm. It was not. Anything standing near that shore belongs to the Plesiosaurus.'],
  jello:['The Jello','You finished the jello and stepped aboard at full health. On this island, that counts as a miracle.'],
  goat:['The Goat','Somebody had to be the bait, and it was not you. A tethered goat bought you the whole night.'],
  cup:['The Cup','The water in the cup was shaking for a reason. You were still watching it when the glass gave out.'],
@@ -2917,7 +2917,7 @@ function startMar(lake){
  return{x:mx/lake.length,z:mz/lake.length,h:0};
 }
 function makeMosa(k){
- const sp=SP[k||'mosa']||SP.mosa;
+ const sp=SP[k||'plesio']||SP.plesio;
  const g=new THREE.Group(),dk=sp.dk||0x2f4a5c,bl=sp.bl||0xaac0c8,seg=[];
  const lengths=[2.2,2.0,1.8,1.7],radii=[.92,.76,.54,.30],heights=[.78,.64,.46,.26];
  let par=g;
@@ -2969,7 +2969,7 @@ function makeMosa(k){
  g.rig={seg,head,jaw};return g;
 }
 function addBuildMosa(c,k){
- const mk=k||(c.mosa===true?'mosa':c.mosa)||'mosa';
+ const mk=k||(c.mosa===true?'plesio':c.mosa)||'plesio';
  const st=startMar(lakeComp(c.i,c.j)),m=makeMosa(mk);m.position.set(st.x,.62,st.z);m.rotation.y=st.h;world.add(m);
  S.bm.push({c,k:mk,m,x:st.x,z:st.z,tx:st.x,tz:st.z,h:st.h,ph:Math.random()*6,snap:0,blk:0});
 }
@@ -2996,7 +2996,7 @@ function bmUpdate(dt){
 function spawnMosas(){
  const old=S.bm.slice();for(const b of S.bm)world.remove(b.m);S.bm=[];
  for(const c of S.grid.values())if(c.type==='water'&&c.mosa){
-  const k=c.mosa===true?'mosa':c.mosa,sp=SP[k],ob=old.find(b=>b.c===c),st=ob?{x:ob.x,z:ob.z,h:ob.h}:startMar(lakeComp(c.i,c.j));
+  const k=c.mosa===true?'plesio':c.mosa,sp=SP[k],ob=old.find(b=>b.c===c),st=ob?{x:ob.x,z:ob.z,h:ob.h}:startMar(lakeComp(c.i,c.j));
   const m=makeMosa(k);m.position.set(st.x,-.2,st.z);world.add(m);
   S.dinos.push({k,sp,mesh:m,x:st.x,z:st.z,ci:c.i,cj:c.j,tx:st.x,tz:st.z,h:st.h,hp:sp.hp,v:0,dead:0,id:did++,ph:0,st:'swim',tm:0,aggro:false,lunge:0});
  }
@@ -3407,7 +3407,7 @@ function ctMake(o,rng){
   if(k==='sp'){const have=new Set(o.pens.map(p=>p.sp)),cand=TOOLS.filter(t=>t.id.startsWith('pen:')&&!have.has(t.id.slice(4))&&SP[t.id.slice(4)]&&SP[t.id.slice(4)].cost<=Math.max(4000,S.money*.8)&&!techLocked(t.id));
    if(cand.length){const sp=cand[Math.floor(rng()*cand.length)].id.slice(4),cost=SP[sp].cost;c={kind:'sp',arg:sp,title:'Stock '+an(SP[sp].n),desc:'Build '+an(SP[sp].n)+' pen.',reward:Math.round(cost*1.3/100)*100,rep:5+Math.min(6,Math.floor(cost/1500)),dur:10}}}
   else if(k==='count'){const t=dinoCount(o)+3+Math.floor(rng()*3);c={kind:'count',arg:t,title:'Fill the park',desc:'House '+t+' animals in total.',reward:2200,rep:5,dur:10}}
-  else if(k==='mosa'){if(!(o.mosas>0)&&!techLocked('mosa'))c={kind:'mosa',arg:0,title:'The lagoon deal',desc:'Build a lake with a Mosasaurus or Tylosaurus in it.',reward:5000,rep:8,dur:14}}
+  else if(k==='mosa'){if(!(o.mosas>0)&&!techLocked('plesio'))c={kind:'mosa',arg:0,title:'The lagoon deal',desc:'Build a lake with a Plesiosaurus in it.',reward:5000,rep:8,dur:14}}
   else if(k==='tour'){c={kind:'tour',arg:3,title:'Tour the paddocks',desc:'Run a tour past 3 pens.',reward:3500,rep:7,dur:12};if(touringPens(o)>=3)c=null}
   else if(k==='ex'){const t=o.ex+12+Math.floor(rng()*10);c={kind:'ex',arg:t,title:'Raise the thrills',desc:'Reach excitement '+t+'.',reward:3000,rep:6,dur:10}}
   else if(k==='vis'){const t=Math.round((o.vis+300+rng()*300)/100)*100;c={kind:'vis',arg:t,title:'Pack the gates',desc:'Reach '+t.toLocaleString()+' visitors per day.',reward:2600,rep:6,dur:11}}
@@ -3478,7 +3478,7 @@ function ctRender(){
 function tutSeen(k){try{return !!(JSON.parse(localStorage.getItem('mele_tut')||'{}')[k])}catch(e){return false}}
 function tutMark(k){try{const o=JSON.parse(localStorage.getItem('mele_tut')||'{}');o[k]=1;localStorage.setItem('mele_tut',JSON.stringify(o))}catch(e){}}
 const TUT=[
- {t:'Build your first pen',p:'Open the Creatures tab, pick Compsognathus under Small hunters, then click an empty tile. Animals draw visitors, and visitors pay.',ok:o=>o.pens.length>=1},
+ {t:'Build your first pen',p:'Open the Creatures tab, pick Parasaurolophus under Armored and duck-billed, then click an empty tile. Animals draw visitors, and visitors pay.',ok:o=>o.pens.length>=1},
  {t:'Strengthen the fence',p:'Choose a fence type in the Fence row, then click your pen. Stronger fences hold bigger animals.',ok:o=>o.pens.some(c=>c.fence>=1)},
  {t:'Open a gift shop',p:'Open the Park tab and build a gift shop or cafe beside a pen. They earn extra money, but crowds add noise that unsettles the animals.',ok:o=>o.shops+o.cafes>0},
  {t:'Lay a tour',p:'Open the Tours tab. Build 2 or more Tour track tiles beside a pen, then place a Ford Explorer or a Gyrosphere on the track. Tours pay for every pen they pass.',ok:o=>S.exps.length>0&&o.tour&&o.tour.track>=2},
@@ -3672,15 +3672,18 @@ const NEWMAR=[
 })();
 /* ---------- roster: only the showcase species are buildable, in the showcase groups ---------- */
 const OLDSUB={};for(const g in SUBS)for(const k of SUBS[g])OLDSUB[k]=g;
+/* roster shrunk 2026-12-29: only the 11 species with real rigged 3D models
+   (8 Mint CC0 + realistic T. rex, pterodactyl, plesiosaur from rigged-models) */
 const ROSTER={
- 'Large theropods':['trex','spino','giga','allo','carno','cerato','bary','therizino'],
- 'Small theropods':['raptor','atroc','pyro','dilo','gally','compy','oviraptor','moros'],
- 'Sauropods':['brachio','apato','mamenchi','dread','titano'],
- 'Horned and domed':['trike','sino','nasuto','aquilops','micro','pachy','stygi'],
- 'Armored and duck-billed':['stego','ankylo','parasaur','coryth','igua'],
- 'Sky, sea and others':['ptero','quetzal','dimorpho','anuro','mosa','dimetrodon','lystro','chicken']
+ 'Large theropods':['trex','spino','allo'],
+ 'Raptors':['raptor'],
+ 'Sauropods':['brachio'],
+ 'Horned':['trike'],
+ 'Armored and duck-billed':['stego','ankylo','parasaur'],
+ 'Sky and sea':['ptero','plesio']
 };
 const ROSTERSET=new Set([].concat(...Object.values(ROSTER)));
+SHORT.plesio='Plesio';SHORT.parasaur='Parasaur';
 for(const g of Object.keys(SUBS))delete SUBS[g];
 Object.assign(SUBS,ROSTER);
 for(let i=TOOLS.length-1;i>=0;i--){const t=TOOLS[i],k=t.id.startsWith('pen:')?t.id.slice(4):((SP[t.id]&&SP[t.id].water)?t.id:null);if(k&&!ROSTERSET.has(k))TOOLS.splice(i,1)}
@@ -3853,7 +3856,7 @@ function startDive(c){
  $('uw').style.display='block';
 }
 /* ---------- roller coaster ---------- */
-TOOLS.push({id:'coop',l:'Chicken coop',cost:300,s:'Chicken pens within 2 tiles lay double eggs'});
+/* chicken coop removed with the 11-species rigged roster */
 TOOLS.push({id:'coast',l:'Coaster track',cost:140,s:'Loop of 8+ tiles, or a straight line. Trains run it. Rideable'},
  {id:'coastup',l:'Raise track',cost:20,s:'Click a coaster tile: +1 m, neighbors +0.5 m'},
  {id:'coastdn',l:'Lower track',cost:20,s:'Click a coaster tile: -1 m, neighbors -0.5 m'},
@@ -4020,6 +4023,16 @@ function saveGame(auto){
 function readSave(){try{const r=localStorage.getItem(SAVEK);if(!r)return null;const d=JSON.parse(r);return d&&d.v===1&&Array.isArray(d.cells)?d:null}catch(e){return null}}
 function loadGame(){
  const d=readSave();if(!d)return false;
+ /* 11-species roster migration: refund pens of removed species, convert
+    marine stock to Plesiosaurus, drop contracts for removed species */
+ let migRefund=0,migPens=0;
+ d.cells=d.cells.filter(o=>{
+  if(o.type==='pen'&&!ROSTERSET.has(o.sp)){migRefund+=(SP[o.sp]?SP[o.sp].cost:0)+FENCE[o.fence||0].cost*(o.w||1)*(o.d||1);migPens++;return false}
+  if(o.mosa&&o.mosa!=='plesio')o.mosa='plesio';
+  return true});
+ if(d.ct){const okc=c=>c.kind!=='sp'||ROSTERSET.has(c.arg);
+  d.ct.offers=(d.ct.offers||[]).filter(okc);d.ct.active=(d.ct.active||[]).filter(okc);
+  for(const c of d.ct.offers.concat(d.ct.active))if(c.kind==='mosa')c.desc='Build a lake with a Plesiosaurus in it.'}
  fresh();
  for(const c of S.grid.values())world.remove(c.mesh);
  S.grid.clear();
@@ -4030,12 +4043,12 @@ function loadGame(){
  for(const c of [...S.grid.values()])if(c.type==='track')retrackAround(c.i,c.j);
  for(const c of S.grid.values())if(c.type==='water'&&c.mosa)addBuildMosa(c,c.mosa);
  for(const e of d.exps||[])e.g?addGyroTrack(e.i,e.j):addExplorer(e.i,e.j);
- S.money=d.money;S.day=d.day;S.dayT=d.dayT||0;S.H=d.H;S.cs=d.cs;S.fence=d.fence||0;S.rating=d.rating;S.obj=d.obj||0;S.eggs=d.eggs||0;S.rexSeen=d.rx||0;S.bf=d.bf||[];S.ev=d.ev||S.ev;S.speed=d.speed||1;
+ S.money=d.money+migRefund;S.day=d.day;S.dayT=d.dayT||0;S.H=d.H;S.cs=d.cs;S.fence=d.fence||0;S.rating=d.rating;S.obj=d.obj||0;S.eggs=d.eggs||0;S.rexSeen=d.rx||0;S.bf=d.bf||[];S.ev=d.ev||S.ev;S.speed=d.speed||1;
  if(d.ct)S.ct=d.ct;if(d.tut)S.tut=d.tut;
  if(d.bc){BC.tx=d.bc.tx;BC.tz=d.bc.tz;BC.rot=BC.rotT=d.bc.rot;BC.dist=Math.max(520,d.bc.dist||0)}
  S.coastKey=null;S.cT=0;rangerSync();camClamp();menuState();ctRender();if(S.tut&&typeof tutRender==='function')tutRender();hud();
  $('go').textContent='Speed x'+S.speed;
- tip('Park loaded. Day '+S.day+'.');
+ tip('Park loaded. Day '+S.day+'.'+(migPens?' Roster update: '+migPens+' pen'+(migPens>1?'s':'')+' of retired species refunded '+fmt(migRefund)+'.':''));
  return true;
 }
 const rEul=new THREE.Euler(0,0,0,'YXZ');
@@ -4256,7 +4269,7 @@ const FIN_CREDITS=9.5,FIN_FADE=11,FIN_CUT=12.4,FIN_ALARM=13.6,FIN_END=17.6;
 function parkCensus(o){
  const cnt={};let tot=0;
  for(const c of o.pens){const n=SP[c.sp].cnt+(c.extra||0);cnt[c.sp]=(cnt[c.sp]||0)+n;tot+=n}
- for(const c of S.grid.values())if(c.mosa){const mk=c.mosa===true?'mosa':c.mosa;cnt[mk]=(cnt[mk]||0)+1;tot++}
+ for(const c of S.grid.values())if(c.mosa){const mk=c.mosa===true?'plesio':c.mosa;cnt[mk]=(cnt[mk]||0)+1;tot++}
  return{tot,nsp:Object.keys(cnt).length};
 }
 function beginFinale(){

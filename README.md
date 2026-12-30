@@ -27,18 +27,23 @@ Three.js r128 and its postprocessing examples are vendored in `assets/`
 (same versions Parkbreach loads from CDN) so the game also runs offline of
 the CDN. `assets/dem.bin` is the gzipped KDLP elevation grid.
 
-## Library dinosaurs
+## Library dinosaurs — 11-species rigged roster
 
-T. rex, Velociraptor, Triceratops, Stegosaurus, Brachiosaurus,
-Spinosaurus, Allosaurus, Ankylosaurus and Parasaurolophus use the
-**rigged Mint dinosaurs** from Andy's
-[rigged-models library](https://sabertoothlyon.github.io/rigged-models/)
-(Mint.gg CC0 meshes auto-rigged for dinosaur-game-mint; Tyrannosaurus is
-BlendSwap "low-poly t-rex" #87231, CC BY 3.0 Fan Art / non-commercial),
+The roster is shrunk to the **11 species with real rigged 3D models**,
+all from Andy's [rigged-models library](https://sabertoothlyon.github.io/rigged-models/),
 vendored in `assets/models/` and lazy-loaded per species over the
-procedural placeholder, which remains the fallback. They play real
-AnimationMixer clips: Idle in pens, Walk/Run by speed, Roar on
-attack/breach. Pteranodon and the marine plesiosaurs (Mosasaurus,
-Tylosaurus, Elasmosaurus and kin) keep the static Grab3D CC0 library
-models with procedural animation (wing-flap bend, swim undulation).
-Other species keep their Parkbreach models.
+procedural placeholder, which remains the fallback:
+
+- **Mint CC0, auto-rigged** (Idle/Walk/Run/Roar): Velociraptor,
+  Triceratops, Stegosaurus, Brachiosaurus, Spinosaurus, Allosaurus,
+  Ankylosaurus, Parasaurolophus.
+- **Grab3D CC0, auto-rigged in the library**: realistic Tyrannosaurus
+  (idle/walk/run/sniff/roar), Pteranodon via the pterodactyl model
+  (idle/walk/run/sniff/fly/squawk), and Plesiosaurus for the lake
+  (idle/walk/run/sniff/swim/swim-fast/roar).
+
+AnimationMixer clips play by state: idle in pens, walk/run (or
+fly/swim) by speed, roar on attack/breach. Saved parks from the old
+roster migrate on load: pens of retired species are refunded, marine
+stock converts to Plesiosaurus, and contracts for retired species are
+dropped.
