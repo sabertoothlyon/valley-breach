@@ -191,6 +191,7 @@ body.esc #kmapwrap{display:none}
 <script src="assets/RenderPass.js"></script>
 <script src="assets/ShaderPass.js"></script>
 <script src="assets/UnrealBloomPass.js"></script>
+<script src="assets/GLTFLoader-r128.js"></script>
 <script>
 (function(){
 'use strict';
@@ -343,7 +344,8 @@ const WORLD_SEED=20260127; // change this number to reshuffle the scenery
 const cvs=$('c');
 const SQ=2;let SK=0;
 const R=new THREE.WebGLRenderer({canvas:cvs,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio||1,2.5));
+R.setPixelRatio(Math.min(devicePixelRatio||1,2)); /* FPS: cap 2x, full detail otherwise */
+R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;
 const scene=new THREE.Scene();
@@ -351,7 +353,7 @@ const cam=new THREE.PerspectiveCamera(60,1,.1,4200);
 scene.add(cam);
 const hemi=new THREE.HemisphereLight(0xcfe8ff,0x2b3a22,.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d0,.9);sun.position.set(30,70,20);sun.castShadow=true;
-{sun.shadow.mapSize.set(3072,3072);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03}
+{sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03}
 {const s=sun.shadow.camera;s.left=-112;s.right=112;s.top=112;s.bottom=-112;s.near=10;s.far=320}
 scene.add(sun);
 {const rim=new THREE.DirectionalLight(0x9fc4ff,.34);rim.position.set(-40,26,-34);scene.add(rim)}
@@ -1258,6 +1260,109 @@ function makeDino(k,s){
  g.rig=rig;return g;
 }
 
+
+/* ---------- library dinosaurs: static CC0 models pulled lazily from the rigged-models library,
+   swapped in over the procedural placeholder, animated procedurally (gait bob/roll, shader
+   tail/head sway, wing-flap bend, swim undulation, roar pitch). Fallback = procedural model. */
+const LIBBASE='assets/models/'; /* pulled from sabertoothlyon/rigged-models (CC0 Grab3D), vendored same-origin */
+const LIBMAP={
+ trex:{slug:'realistic-t-rex',len:10.5},
+ raptor:{slug:'velociraptor',len:4.6},
+ trike:{slug:'triceratops',len:7.2},
+ stego:{slug:'stegosaurus',len:8.0},
+ brachio:{slug:'brachiosaurus',len:12.5},
+ spino:{slug:'spinosaurus',len:12.5},
+ ptero:{slug:'pterodactyl',len:3.4,fly:1},
+ mosa:{slug:'plesiosaur',len:7.0,swim:1,tint:0x9fb4c4},
+ tylo:{slug:'plesiosaur',len:6.8,swim:1,tint:0xa8c0a0},
+ elasmo:{slug:'plesiosaur',len:7.4,swim:1,tint:0x8fb8b0},
+ plesio:{slug:'plesiosaur',len:6.2,swim:1},
+ styxo:{slug:'plesiosaur',len:7.0,swim:1,tint:0xa0b89a},
+ attenbo:{slug:'plesiosaur',len:5.6,swim:1,tint:0xb0c0cc}
+};
+const LIBCACHE={};
+function libLoad(slug){
+ if(!LIBCACHE[slug]){
+  LIBCACHE[slug]=new Promise((res,rej)=>{
+   if(!THREE.GLTFLoader){rej(new Error('no GLTFLoader'));return}
+   new THREE.GLTFLoader().load(LIBBASE+slug+'.glb',g=>res(g.scene),undefined,rej);
+  });
+  LIBCACHE[slug].catch(()=>{});
+ }
+ return LIBCACHE[slug];
+}
+function libAttach(g,k,z){
+ const cfg=LIBMAP[k];if(!cfg||!g)return g;
+ const ph=g.children.slice();
+ libLoad(cfg.slug).then(tpl=>{
+  const model=tpl.clone(true);
+  const bb=new THREE.Box3().setFromObject(model),sz=bb.getSize(new THREE.Vector3());
+  const uni={uBT:{value:Math.random()*20},uBA:{value:0},uHalf:{value:Math.max(.5,sz.z/2)},uFlap:{value:0},uHalfX:{value:Math.max(.2,sz.x/2)}};
+  model.traverse(o=>{
+   if(o.isMesh){
+    o.castShadow=true;o.receiveShadow=true;
+    o.material=o.material.clone();
+    if(cfg.tint)o.material.color=new THREE.Color(cfg.tint);
+    o.material.onBeforeCompile=sh=>{
+     Object.assign(sh.uniforms,uni);
+     sh.vertexShader='uniform float uBT;uniform float uBA;uniform float uHalf;uniform float uFlap;uniform float uHalfX;\n'+
+      sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+       float libU=clamp(abs(position.z)/uHalf,0.,1.);
+       transformed.x+=sin(uBT-position.z*.55)*uBA*(.25+.75*libU*libU);
+       transformed.y+=sin(uBT*1.7)*uFlap*clamp(abs(position.x)/uHalfX,0.,1.);`);
+    };
+   }
+  });
+  const holder=new THREE.Group();
+  const sc=(cfg.len/Math.max(.1,sz.z))*(z/(SP[k]?SP[k].sz:z));
+  model.scale.setScalar(sc);
+  model.position.y=-bb.min.y*sc;
+  holder.add(model);
+  if(cfg.swim)holder.position.y=-cfg.len*.07;
+  g.add(holder);
+  for(const c of ph)g.remove(c);
+  const dum=()=>new THREE.Group();
+  g.rig={legs:[],tail:[dum(),dum(),dum()],neck:dum(),head:dum(),jaw:dum(),body:holder,
+   wings:cfg.fly?[{w:dum(),w2:dum(),sx:1},{w:dum(),w2:dum(),sx:-1}]:undefined,
+   seg:cfg.swim?[dum(),dum(),dum(),dum()]:undefined,
+   lib:{holder,uni,cfg,z,ph:Math.random()*6.28}};
+ }).catch(()=>{/* keep procedural placeholder */});
+ return g;
+}
+/* per-frame procedural animation for a swapped-in library model.
+   mode: 'idle' (pen), 'move' (escape, spd = speed), 'fly', 'swim'; jaw 0..1 roar/strike */
+function libAnim(r,dt,mode,spd,jaw){
+ const L=r&&r.lib;if(!L)return;
+ const h=L.holder,u=L.uni,z=L.z;
+ if(mode==='fly'){
+  L.ph+=dt*9;u.uBT.value+=dt*3;u.uBA.value=.03;u.uFlap.value=.34;
+  h.rotation.x=.55+Math.sin(L.ph)*.06;h.rotation.z=Math.sin(L.ph*.5)*.05;
+  h.position.y=Math.sin(L.ph)*.12*z;
+ }else if(mode==='swim'){
+  L.ph+=dt*(2.2+(spd||0)*.8);u.uBT.value+=dt*(2.6+(spd||0));u.uBA.value=.16;u.uFlap.value=.05;
+  h.rotation.x=-(jaw||0)*.35;h.rotation.z=Math.sin(L.ph)*.05;
+  h.position.y=-L.cfg.len*.07+Math.sin(L.ph*.6)*.07+(jaw||0)*.5;
+ }else if(mode==='move'){
+  const v=spd||0,sw=Math.min(1,v/4);
+  L.ph+=dt*(2.4+v*1.5);u.uBT.value+=dt*(2+v*1.2);u.uBA.value=.05+.13*sw;u.uFlap.value=0;
+  h.position.y=Math.abs(Math.sin(L.ph))*.07*z*sw;
+  h.rotation.z=Math.sin(L.ph)*.035*sw;
+  h.rotation.x=Math.sin(L.ph*2)*.018*sw-(jaw||0)*.22;
+  const pu=1+(jaw||0)*.03;h.scale.set(pu,pu,pu);
+ }else{ /* idle in pen: breathing, slow sway, occasional head-end drift via bend */
+  L.ph+=dt*1.6;u.uBT.value+=dt*1.1;u.uBA.value=.045;u.uFlap.value=L.cfg.fly?.06:0;
+  h.position.y=L.cfg.swim?-L.cfg.len*.07:0;
+  h.rotation.x=L.cfg.fly?Math.sin(L.ph)*.04:Math.sin(L.ph*.7)*.012;
+  h.rotation.z=Math.sin(L.ph*.5)*.012;
+  const br=1+Math.sin(L.ph*1.4)*.008;h.scale.set(1,br,1);
+ }
+}
+const _makeDino0=makeDino;
+makeDino=function(k,s){const g=_makeDino0(k,s);if(LIBMAP[k])libAttach(g,k,s||SP[k].sz);return g};
+const _makeMosa0=makeMosa;
+makeMosa=function(k){const g=_makeMosa0(k);const kk=k||'mosa';if(LIBMAP[kk])libAttach(g,kk,SP[kk]?SP[kk].sz:2);return g};
+
+
 /* ---------- state, world, builder ---------- */
 let S=null,marker=null;
 const keys={};
@@ -1343,10 +1448,9 @@ function camClamp(){
 function applyWeather(){
  const wx=Math.max(0,Math.min(1,(S.day+S.dayT/9-(S.H-5))/5));S.wx=wx;
  hemi.intensity=.95-.4*wx;sun.intensity=.9-.55*wx;
- if(wx>0){
-  if(!(scene.fog&&scene.fog.isFogExp2))scene.fog=new THREE.FogExp2(0x9aa5ab,.002);
-  scene.fog.color.setHex(0x9aa5ab);scene.fog.density=.002+wx*.007;
- }else scene.fog=new THREE.FogExp2(0xb7c5c2,.00055);
+ if(!(scene.fog&&scene.fog.isFogExp2))scene.fog=new THREE.FogExp2(0xb7c5c2,.00055);
+ if(wx>0){scene.fog.color.setHex(0x9aa5ab);scene.fog.density=.002+wx*.007}
+ else{scene.fog.color.setHex(0xb7c5c2);scene.fog.density=.00055}
  S.rain=Math.max(0,(wx-.5)*1.6);
 }
 function lighting(night){
@@ -1925,14 +2029,16 @@ function animDino(d,dt){
   const ang=(d.aggro&&d.st!=='sleep'&&d.st!=='stun')?Math.sin(S.t*9+d.id)*.75:-1.2;
   for(const w of r.wings){w.w.rotation.z=w.sx*ang;w.w2.rotation.z=w.sx*ang*.5}
   m.rotation.order='YXZ';m.position.set(d.x,d.y||0,d.z);m.rotation.set(d.st==='dive'?.5:0,d.h,0);
-  r.jaw.rotation.x=d.st==='dive'?.6:0;return;
+  r.jaw.rotation.x=d.st==='dive'?.6:0;
+  if(r.lib)libAnim(r,dt,'fly',d.v||0,d.st==='dive'?1:0);
+  return;
  }
  if(d.st==='sleep'){m.rotation.z+=(1.15-m.rotation.z)*Math.min(1,dt*4);m.position.set(d.x,-.2*d.sp.sz,d.z);m.rotation.y=d.h;return}
  if(m.rotation.z!==0)m.rotation.z+=(0-m.rotation.z)*Math.min(1,dt*6);
  const spd=d.v||0;d.ph+=dt*(2+spd*1.4);
  const sw=Math.min(1,spd/(d.sp.sp*.8))*.9,s=Math.sin(d.ph),sg=r.legs.length===4?[1,-1,-1,1]:[1,-1];
  r.legs.forEach((l,i)=>{l.rotation.x=s*sw*sg[i]});
- r.body.position.y=(DM[d.k].lh*d.sp.sz)+Math.abs(s)*.05*d.sp.sz*Math.min(1,spd/3);
+ if(!r.lib)r.body.position.y=(DM[d.k].lh*d.sp.sz)+Math.abs(s)*.05*d.sp.sz*Math.min(1,spd/3);
  r.tail.forEach((t,i)=>{t.rotation.y=Math.sin(d.ph*.5-i*.8)*.28*(.4+sw)});
  const st=d.st,nu=DM[d.k].nu;let jaw=0,neck=0;
  if(st==='windup'){neck=-.35;jaw=.7}
@@ -1941,6 +2047,7 @@ function animDino(d,dt){
  r.neck.rotation.x+=((-nu+neck)-r.neck.rotation.x)*Math.min(1,dt*12);
  r.jaw.rotation.x+=(jaw-r.jaw.rotation.x)*Math.min(1,dt*14);
  if(d.roar&&st==='windup')r.head.rotation.x=nu*.9-.5;
+ if(r.lib)libAnim(r,dt,'move',spd,Math.max(jaw,(d.roar&&st==='windup')?1:0));
  m.position.set(d.x,0,d.z);m.rotation.y=d.h;
 }
 /* ---------- infighting: loose animals hunt and fight each other as well as the player ---------- */
@@ -2249,6 +2356,8 @@ function stormUpdate(dt){
 }
 const rn=$('rn'),rx=rn.getContext('2d');
 function rainDraw(){
+ if(S.rain<=.02&&!S.drive&&S.flash<=0){if(rn._dirty){rx.clearRect(0,0,rn.width,rn.height);rn._dirty=0;$('fl').style.opacity=0}return}
+ rn._dirty=1;
  const W=rn.clientWidth,H=rn.clientHeight;
  if(rn.width!==W||rn.height!==H){rn.width=W;rn.height=H}
  rx.clearRect(0,0,W,H);
@@ -2844,6 +2953,7 @@ function bmUpdate(dt){
   b.m.position.set(b.x,.62+Math.sin(b.ph*.5)*.06,b.z);b.m.rotation.y=b.h;
   b.m.rig.seg.forEach((s,q)=>{s.rotation.y=Math.sin(b.ph-q*.9)*.22});
   b.m.rig.jaw.rotation.x=b.snap>0?Math.sin(b.snap*9)*.45:.06;
+  if(b.m.rig.lib)libAnim(b.m.rig,dt,'swim',(SP[b.k]||SP.mosa).sp*.85,b.snap>0?.8:0);
  }
 }
 function spawnMosas(){
@@ -2876,6 +2986,7 @@ function animMosa(d,dt){
  d.mesh.position.set(d.x,y,d.z);d.mesh.rotation.y=d.h;d.mesh.rotation.x=-(d.lunge||0)*.55;
  d.mesh.rig.seg.forEach((s,q)=>{s.rotation.y=Math.sin(d.ph-q*.9)*.22});
  d.mesh.rig.jaw.rotation.x=d.lunge>0?.75:(d.aggro?.25:.05);
+ if(d.mesh.rig.lib)libAnim(d.mesh.rig,dt,'swim',d.v||0,d.lunge||0);
 }
 
 /* ---------- main loop ---------- */
@@ -2887,6 +2998,7 @@ function animBuild(dt){
    const t=S.t*2.4+c.i+q*1.7;
    r.tail.forEach((sg,i)=>{sg.rotation.y=Math.sin(t-i*.8)*.25});
    r.head.rotation.y=Math.sin(t*.4)*.3;
+   if(r.lib)libAnim(r,dt,'idle',0,0);
    if(r.wings)for(const w of r.wings){w.w.rotation.z=w.sx*(-1.15+Math.sin(t*1.5)*.08);w.w2.rotation.z=w.sx*-.6}
   });
   if(c.rattle&&c.fenceG)c.fenceG.rotation.z=Math.sin(S.t*28+c.i)*.025;
@@ -4082,11 +4194,14 @@ function bloomInit(){
   const a=$('app'),w=a.clientWidth||innerWidth,h=a.clientHeight||innerHeight;
   COMP=new THREE.EffectComposer(R);COMP.setPixelRatio(R.getPixelRatio());COMP.setSize(w,h);
   COMP.addPass(new THREE.RenderPass(scene,cam));
-  BLP=new THREE.UnrealBloomPass(new THREE.Vector2(w,h),.7,.6,.9);COMP.addPass(BLP);
+  BLP=new THREE.UnrealBloomPass(new THREE.Vector2(Math.max(2,w>>1),Math.max(2,h>>1)),.7,.6,.9);COMP.addPass(BLP);
  }catch(e){COMP=null;BLP=null}
 }
+let _frN=0;
 function renderFrame(dt){
- refRender();
+ _frN++;
+ if(_frN%2===0)refRender(); /* planar reflection at half rate */
+ if(_frN%2===1)R.shadowMap.needsUpdate=true; /* shadows at half rate */
  const bo=COMP&&S&&(S.phase!=='build'||S.wx>.35)&&!(S.ride&&S.ride.kind==='dive');
  if(bo){BLP.strength=(S.phase==='build'||S.phase==='finale')?.4:.85;COMP.render(dt)}else R.render(scene,cam);
 }

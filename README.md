@@ -26,3 +26,15 @@ Live: https://sabertoothlyon.github.io/valley-breach/
 Three.js r128 and its postprocessing examples are vendored in `assets/`
 (same versions Parkbreach loads from CDN) so the game also runs offline of
 the CDN. `assets/dem.bin` is the gzipped KDLP elevation grid.
+
+## Library dinosaurs
+
+T. rex, Velociraptor, Triceratops, Stegosaurus, Brachiosaurus,
+Spinosaurus, Pteranodon and the marine plesiosaurs (Mosasaurus,
+Tylosaurus, Elasmosaurus and kin) use the static CC0 models from Andy's
+[rigged-models library](https://sabertoothlyon.github.io/rigged-models/)
+(Grab3D source, decimated to ~24k triangles), vendored in
+`assets/models/` and lazy-loaded per species over the procedural
+placeholder, which remains the fallback. They are animated procedurally:
+gait bob/roll, vertex-shader tail/head sway, wing-flap bend, swim
+undulation and roar pitch. Other species keep their Parkbreach models.
