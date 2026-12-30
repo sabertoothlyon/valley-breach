@@ -30,11 +30,15 @@ the CDN. `assets/dem.bin` is the gzipped KDLP elevation grid.
 ## Library dinosaurs
 
 T. rex, Velociraptor, Triceratops, Stegosaurus, Brachiosaurus,
-Spinosaurus, Pteranodon and the marine plesiosaurs (Mosasaurus,
-Tylosaurus, Elasmosaurus and kin) use the static CC0 models from Andy's
+Spinosaurus, Allosaurus, Ankylosaurus and Parasaurolophus use the
+**rigged Mint dinosaurs** from Andy's
 [rigged-models library](https://sabertoothlyon.github.io/rigged-models/)
-(Grab3D source, decimated to ~24k triangles), vendored in
-`assets/models/` and lazy-loaded per species over the procedural
-placeholder, which remains the fallback. They are animated procedurally:
-gait bob/roll, vertex-shader tail/head sway, wing-flap bend, swim
-undulation and roar pitch. Other species keep their Parkbreach models.
+(Mint.gg CC0 meshes auto-rigged for dinosaur-game-mint; Tyrannosaurus is
+BlendSwap "low-poly t-rex" #87231, CC BY 3.0 Fan Art / non-commercial),
+vendored in `assets/models/` and lazy-loaded per species over the
+procedural placeholder, which remains the fallback. They play real
+AnimationMixer clips: Idle in pens, Walk/Run by speed, Roar on
+attack/breach. Pteranodon and the marine plesiosaurs (Mosasaurus,
+Tylosaurus, Elasmosaurus and kin) keep the static Grab3D CC0 library
+models with procedural animation (wing-flap bend, swim undulation).
+Other species keep their Parkbreach models.
