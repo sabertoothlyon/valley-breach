@@ -9,9 +9,10 @@ Kualoa Ranch.
 
 The Parkbreach 42×42 build grid sits empty on a flattened north Kaʻaʻawa
 Valley plateau, so every Parkbreach system keeps its flat-ground behaviour,
-while the full valley rises around it: Koʻolau pali, the yellow ridge-crest
-ranch boundary to Puʻu ʻŌhulehule, Mōliʻi Pond, Mokoliʻi and Kāneʻohe Bay,
-with a Kualoa minimap and compass.
+while the full valley rises around it at near-true scale: Koʻolau pali, the
+yellow ridge-crest ranch boundary to Puʻu ʻŌhulehule, ranch roads and tour
+stops, Mōliʻi Pond, Mokoliʻi and Kāneʻohe Bay, with a Kualoa minimap and
+compass. Zoom right out to see the whole property shape.
 
 Live: https://sabertoothlyon.github.io/valley-breach/
 
