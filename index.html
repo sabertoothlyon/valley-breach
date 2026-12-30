@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Valley Breach — Parkbreach in Kualoa Valley</title>
 <meta name="claude:search" content="Valley Breach is the actual Parkbreach dinosaur park builder and FPS breach game, with its dinosaur models, UI, contracts, rides, research and hidden Easter eggs intact, played on the KDLP USGS lidar map of Kualoa Ranch: Kaʻaʻawa Valley, Puʻu ʻŌhulehule, Mōliʻi Pond, Mokoliʻi and Kāneʻohe Bay.">
 <style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -4644,6 +4644,52 @@ loadKMap().then(()=>{
    clearInterval(iv);
   }else if(tries>40)clearInterval(iv);
  },500);
+})();
+</script>
+<style>
+/* Compact iPhone HUD: scene first, dock collapsible */
+#dockTgl{display:none}
+@media (max-width:640px){
+ #top{flex-wrap:nowrap;gap:2px 12px;padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px;align-items:center}
+ .st small{font-size:8px;letter-spacing:.08em}
+ .st b{font-size:16px;white-space:nowrap}
+ #sDl{display:none}
+ #sx-stats{min-height:30px;padding:3px 8px;font-size:10px;flex:0 0 auto}
+ #kmapwrap{top:calc(46px + env(safe-area-inset-top,0px));right:8px}
+ #kmap{width:54px;height:67px}
+ #kcomp{width:30px;height:30px;margin-top:2px}
+ #sys{top:calc(150px + env(safe-area-inset-top,0px));right:8px;gap:3px}
+ #sys button,#snd{min-height:32px;padding:4px 8px;font-size:10px}
+ #snd{top:calc(188px + env(safe-area-inset-top,0px));right:8px;left:auto}
+ #ctr{top:calc(226px + env(safe-area-inset-top,0px));right:8px;width:min(176px,52vw);max-height:34vh}
+ #ctr .ch{padding:4px 7px;font-size:14px}
+ #ctr .ch span:nth-child(2){display:none}
+ #hint{left:8px;top:calc(46px + env(safe-area-inset-top,0px));bottom:auto;max-width:56vw}
+ #tip{padding:4px 8px;font-size:11px}
+ #tut{left:8px;width:min(210px,58vw);padding:6px 8px;font-size:11px}
+ #dock{gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+ .cat,.sub,.fz{min-height:38px;padding:6px 10px;font-size:11px}
+ .tool{min-width:104px;min-height:44px;padding:6px 8px}
+ .tool b{font-size:12px}.tool span{font-size:10px}
+ #dock .lbl{display:none}
+ #dock>.row:nth-child(4){flex-wrap:nowrap;overflow-x:auto}
+ #dock>.row:nth-child(4)>*{flex:0 0 auto}
+ #go{min-height:40px;padding:6px 12px;font-size:16px}
+ #dockTgl{display:block;position:absolute;right:8px;bottom:calc(100% + 6px);min-height:34px;padding:5px 12px;background:rgba(var(--pr),.85);border:1px solid var(--line);color:var(--fg);font-size:11px;letter-spacing:.06em;text-transform:uppercase;z-index:4}
+ body.dock-min #subs,body.dock-min #tools,body.dock-min #dock>.row:nth-child(4){display:none}
+}
+</style>
+<script>
+(function(){
+ var dock=document.getElementById('dock');if(!dock)return;
+ var btn=document.createElement('button');btn.id='dockTgl';btn.type='button';
+ function sync(){var min=document.body.classList.contains('dock-min');var tut=document.getElementById('tut');if(tut)tut.style.bottom=(dock.offsetHeight+12)+'px';btn.textContent=min?'Build \u25b2':'Hide \u25bc';btn.setAttribute('aria-expanded',min?'false':'true')}
+ btn.addEventListener('click',function(){document.body.classList.toggle('dock-min');sync()});
+ dock.appendChild(btn);
+ var cats=document.getElementById('cats');
+ if(cats)cats.addEventListener('click',function(){if(document.body.classList.contains('dock-min')){document.body.classList.remove('dock-min');sync()}},true);
+ if(matchMedia('(max-width:640px)').matches)document.body.classList.add('dock-min');
+ sync();
 })();
 </script>
 </body></html>
